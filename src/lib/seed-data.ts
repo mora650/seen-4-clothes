@@ -55,10 +55,8 @@ export const SEEN_BRANCHES: StoreBranch[] = [
 ];
 
 export const INITIAL_SITE_SETTINGS: SiteSettings = {
-  announcement_en:
-    "SEEN 4 CLOTHES // 4 BRANCHES IN CAIRO & GIZA — FAST DELIVERY INSIDE CAIRO & GIZA • CALL 01113620712",
-  announcement_ar:
-    "SEEN 4 CLOTHES // 4 فروع في مصر الجديدة • المهندسين • شبرا • الشيخ زايد — التوصيل داخل القاهرة والجيزة • 01113620712",
+  announcement_en: "FREE SHIPPING IN CAIRO & GIZA ON ORDERS OVER EGP 2,500",
+  announcement_ar: "شحن مجاني داخل القاهرة والجيزة للطلبات فوق 2,500 ج.م",
   hero_badge: "SEEN 4 CLOTHES // 70.3K COMMUNITY",
   hero_headline_en: "DRIP IN EVERY FIT.",
   hero_headline_ar: "أقوى ستريت وير في مصر.",

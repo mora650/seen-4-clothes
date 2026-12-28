@@ -4,16 +4,15 @@ import React from "react";
 import { usePathname } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { useLanguage } from "@/context/LanguageContext";
 
 export function FloatingConcierge() {
   const pathname = usePathname();
   const { settings } = useStore();
-  const { t } = useLanguage();
 
   if (pathname?.startsWith("/admin")) return null;
 
-  const cleanNumber = settings.whatsapp_number.replace(/\D/g, "") || "201113620712";
+  const cleanNumber =
+    settings.whatsapp_number.replace(/\D/g, "") || "201113620712";
 
   return (
     <a
@@ -22,17 +21,11 @@ export function FloatingConcierge() {
       )}`}
       target="_blank"
       rel="noopener noreferrer"
+      title="WhatsApp 01113620712"
       aria-label="WhatsApp Concierge"
-      className="no-print group fixed bottom-5 end-5 z-40 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#0b0b10]/85 px-4 py-2.5 text-xs font-bold text-white shadow-[0_12px_40px_rgba(0,0,0,0.65)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-400/50 hover:bg-[#101318]"
+      className="no-print fixed bottom-6 end-6 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-[#0b0b10]/85 text-emerald-400 shadow-[0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur-xl transition-all duration-300 hover:scale-105 hover:border-emerald-400/50 hover:bg-[#101614]"
     >
-      <span className="relative flex h-2.5 w-2.5">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-      </span>
-      <MessageCircle className="h-4 w-4 text-emerald-400" />
-      <span className="hidden font-mono text-[11px] tracking-wider sm:inline">
-        {t("VIP Concierge", "تواصل واتساب")}
-      </span>
+      <MessageCircle className="h-5 w-5" />
     </a>
   );
 }

@@ -4,7 +4,7 @@ import React, { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Check, ShoppingBag } from "lucide-react";
+import { Check } from "lucide-react";
 import type { Product, SizeOption } from "@/types/store";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
@@ -17,12 +17,7 @@ export function TiltProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const [tilt, setTilt] = useState({
-    rotateX: 0,
-    rotateY: 0,
-    glareX: 50,
-    glareY: 50,
-  });
+  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
   const [isHovered, setIsHovered] = useState(false);
   const [addedSize, setAddedSize] = useState<SizeOption | null>(null);
 
@@ -51,16 +46,14 @@ export function TiltProductCard({ product }: { product: Product }) {
     const x = (e.clientX - rect.left) / rect.width;
     const y = (e.clientY - rect.top) / rect.height;
     setTilt({
-      rotateX: (0.5 - y) * 10,
-      rotateY: (x - 0.5) * 10,
-      glareX: x * 100,
-      glareY: y * 100,
+      rotateX: (0.5 - y) * 5,
+      rotateY: (x - 0.5) * 5,
     });
   };
 
   const handleMouseLeave = () => {
     setIsHovered(false);
-    setTilt({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50 });
+    setTilt({ rotateX: 0, rotateY: 0 });
   };
 
   const handleQuickAdd = (e: React.MouseEvent, size: SizeOption) => {
@@ -99,42 +92,33 @@ export function TiltProductCard({ product }: { product: Product }) {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{ perspective: 1200 }}
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="group relative"
     >
+      {/* Clean Open Editorial Image Frame */}
       <div
         style={{
           transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
           transition: isHovered
-            ? "transform 0.08s ease-out"
+            ? "transform 0.1s ease-out"
             : "transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)",
         }}
-        className="relative overflow-hidden rounded-3xl border border-white/[0.09] bg-[#0a0a0f] shadow-[0_24px_60px_rgba(0,0,0,0.62)] transition-colors duration-300 group-hover:border-white/25"
+        className="relative overflow-hidden rounded-2xl bg-[#0e0e13] ring-1 ring-white/[0.08] transition-all duration-300 group-hover:ring-white/25"
       >
-        {/* Dynamic Specular Chrome Glare */}
-        <div
-          className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
-          style={{
-            opacity: isHovered ? 0.55 : 0,
-            background: `radial-gradient(circle at ${tilt.glareX}% ${tilt.glareY}%, rgba(255,255,255,0.2), transparent 55%)`,
-          }}
-        />
-
-        {/* Image Stage */}
         <Link
           href={`/product/${product.slug}`}
-          className="relative block aspect-[3/4] w-full overflow-hidden bg-[#121218]"
+          className="relative block aspect-[3/4] w-full overflow-hidden"
         >
           {primaryImage && (
             <Image
               src={primaryImage}
               alt={locale === "ar" ? product.name_ar : product.name_en}
               fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             />
           )}
           {secondaryImage && secondaryImage !== primaryImage && (
@@ -142,114 +126,82 @@ export function TiltProductCard({ product }: { product: Product }) {
               src={secondaryImage}
               alt=""
               fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-              className="object-cover opacity-0 transition-all duration-700 group-hover:scale-[1.06] group-hover:opacity-100"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              className="object-cover opacity-0 transition-all duration-700 group-hover:scale-[1.04] group-hover:opacity-100"
             />
           )}
 
-          {/* Editorial Studio Vignette & Inner Specular Ring */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0a0a0f] via-transparent to-black/25" />
-          <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10" />
+          {/* Subtle bottom gradient for quick-add legibility */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-          {/* Top Chrome Badges */}
-          <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
-            <div className="flex flex-wrap gap-1.5">
-              {product.is_new_drop && (
-                <span className="rounded-full border border-white/20 bg-black/75 px-2.5 py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur-md">
-                  {t("NEW DROP", "إصدار جديد")}
-                </span>
-              )}
-              {discountPct > 0 && (
-                <span className="rounded-full bg-white px-2.5 py-1 font-mono text-[9px] font-black uppercase tracking-wider text-black">
-                  -{discountPct}%
-                </span>
-              )}
-            </div>
-
-            <span className="flex h-7 w-7 translate-y-1 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-              <ArrowUpRight className="h-3.5 w-3.5" />
+          {/* Single Understated Badge */}
+          {(discountPct > 0 || product.is_new_drop) && (
+            <span className="absolute start-3 top-3 z-10 rounded-full bg-black/70 px-2.5 py-1 font-mono text-[10px] font-medium tracking-wider text-white/90 backdrop-blur-md">
+              {discountPct > 0 ? `-${discountPct}%` : t("NEW", "جديد")}
             </span>
-          </div>
+          )}
 
-          {/* Hover Quick-Add Size Bar */}
-          <div className="absolute inset-x-3 bottom-3 z-30 translate-y-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-            <div className="glass-panel rounded-2xl p-2.5 shadow-2xl">
-              <div className="mb-1.5 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-white/75">
-                <span className="flex items-center gap-1">
-                  <ShoppingBag className="h-3 w-3" />
-                  {t("Quick Add", "إضافة سريعة")}
-                </span>
-                <span className="text-white/45">{product.fit_type.split(" ")[0]}</span>
-              </div>
-              <div className="grid grid-cols-5 gap-1">
-                {SIZES.map((sz) => {
-                  const hasStock = product.variants.some(
-                    (v) => v.size === sz && v.stock > 0
-                  );
-                  const isJustAdded = addedSize === sz;
-                  return (
-                    <button
-                      key={sz}
-                      type="button"
-                      disabled={!hasStock}
-                      onClick={(e) => handleQuickAdd(e, sz)}
-                      className={`flex h-7 items-center justify-center rounded-lg font-mono text-[11px] font-bold transition ${
-                        isJustAdded
-                          ? "bg-emerald-400 text-black"
-                          : hasStock
-                            ? "bg-white/10 text-white hover:bg-white hover:text-black"
-                            : "cursor-not-allowed bg-white/5 text-white/25 line-through"
-                      }`}
-                    >
-                      {isJustAdded ? <Check className="h-3.5 w-3.5" /> : sz}
-                    </button>
-                  );
-                })}
-              </div>
+          {/* Clean Slide-Up Quick-Add Sizes on Hover */}
+          <div className="absolute inset-x-3 bottom-3 z-20 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+            <div className="grid grid-cols-5 gap-1.5 rounded-xl bg-black/80 p-1.5 backdrop-blur-md">
+              {SIZES.map((sz) => {
+                const hasStock = product.variants.some(
+                  (v) => v.size === sz && v.stock > 0
+                );
+                const isJustAdded = addedSize === sz;
+                return (
+                  <button
+                    key={sz}
+                    type="button"
+                    disabled={!hasStock}
+                    onClick={(e) => handleQuickAdd(e, sz)}
+                    className={`flex h-8 items-center justify-center rounded-lg font-mono text-[11px] font-semibold transition ${
+                      isJustAdded
+                        ? "bg-emerald-400 text-black"
+                        : hasStock
+                          ? "text-white/90 hover:bg-white hover:text-black"
+                          : "cursor-not-allowed text-white/25 line-through"
+                    }`}
+                  >
+                    {isJustAdded ? <Check className="h-3.5 w-3.5" /> : sz}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </Link>
+      </div>
 
-        {/* Product Info */}
-        <div className="p-4 pt-3.5">
-          <div className="mb-1.5 flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/40">
-              {product.sku}
-            </span>
-            <div className="flex items-center gap-1.5">
-              {uniqueColors.slice(0, 4).map((c) => (
-                <span
-                  key={c.name}
-                  title={c.name}
-                  className="h-3 w-3 rounded-full border border-white/30 shadow-sm"
-                  style={{ backgroundColor: c.hex }}
-                />
-              ))}
-            </div>
-          </div>
-
-          <Link href={`/product/${product.slug}`}>
-            <h3 className="min-h-[2.5rem] line-clamp-2 text-sm font-semibold leading-snug tracking-tight text-white transition group-hover:text-white/80">
+      {/* Borderless Quiet-Luxury Caption */}
+      <div className="pt-3.5">
+        <div className="flex items-start justify-between gap-3">
+          <Link href={`/product/${product.slug}`} className="flex-1">
+            <h3 className="line-clamp-1 text-sm font-medium tracking-tight text-white/95 transition group-hover:text-white">
               {locale === "ar" ? product.name_ar : product.name_en}
             </h3>
           </Link>
-
-          <div className="mt-2.5 flex items-baseline justify-between border-t border-white/[0.06] pt-2.5">
-            <div className="flex items-baseline gap-2">
-              <span className="font-mono text-sm font-bold text-white">
-                {formatEGP(effectivePrice, locale)}
-              </span>
-              {product.sale_price_egp &&
-                product.sale_price_egp < product.price_egp && (
-                  <span className="font-mono text-[11px] text-white/35 line-through">
-                    {formatEGP(product.price_egp, locale)}
-                  </span>
-                )}
-            </div>
-            <span className="font-mono text-[9px] uppercase tracking-widest text-white/40">
-              {t("IN STOCK", "متوفر")}
-            </span>
+          <div className="flex shrink-0 items-center gap-1 pt-1">
+            {uniqueColors.slice(0, 3).map((c) => (
+              <span
+                key={c.name}
+                title={c.name}
+                className="h-2.5 w-2.5 rounded-full border border-white/25"
+                style={{ backgroundColor: c.hex }}
+              />
+            ))}
           </div>
+        </div>
+
+        <div className="mt-1 flex items-baseline gap-2">
+          <span className="font-mono text-xs font-semibold text-white/85">
+            {formatEGP(effectivePrice, locale)}
+          </span>
+          {product.sale_price_egp &&
+            product.sale_price_egp < product.price_egp && (
+              <span className="font-mono text-[11px] text-white/35 line-through">
+                {formatEGP(product.price_egp, locale)}
+              </span>
+            )}
         </div>
       </div>
     </motion.div>
