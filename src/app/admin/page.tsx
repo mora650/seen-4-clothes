@@ -1,0 +1,267 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  BarChart3,
+  LogOut,
+  Package,
+  Settings,
+  ShoppingCart,
+  TrendingUp,
+} from "lucide-react";
+import { AdminAuthGate } from "@/components/admin/AdminAuthGate";
+import { AdminProductsTab } from "@/components/admin/AdminProductsTab";
+import { AdminOrdersTab } from "@/components/admin/AdminOrdersTab";
+import { AdminCmsTab } from "@/components/admin/AdminCmsTab";
+import { BrandLogo } from "@/components/store/BrandLogo";
+import { useStore } from "@/context/StoreContext";
+import { formatEGP } from "@/lib/utils";
+
+type AdminTab = "overview" | "products" | "orders" | "cms";
+
+function AdminShell({
+  onSignOut,
+  adminEmail,
+}: {
+  onSignOut: () => void;
+  adminEmail: string;
+}) {
+  const { products, orders, isSupabaseLive } = useStore();
+  const [tab, setTab] = useState<AdminTab>("overview");
+
+  const validOrders = orders.filter((o) => o.status !== "cancelled");
+  const totalRevenue = validOrders.reduce((sum, o) => sum + o.total_egp, 0);
+  const avgOrderValue = validOrders.length
+    ? Math.round(totalRevenue / validOrders.length)
+    : 0;
+
+  const statusCounts = {
+    pending: orders.filter((o) => o.status === "pending").length,
+    confirmed: orders.filter((o) => o.status === "confirmed").length,
+    shipped: orders.filter((o) => o.status === "shipped").length,
+    delivered: orders.filter((o) => o.status === "delivered").length,
+  };
+
+  const lowStockVariants = products.flatMap((p) =>
+    p.variants
+      .filter((v) => v.stock <= 3)
+      .map((v) => ({
+        productName: p.name_en,
+        sku: v.sku_variant,
+        size: v.size,
+        color: v.color_name,
+        stock: v.stock,
+      }))
+  );
+
+  const navItems: { id: AdminTab; label: string; icon: React.ElementType }[] = [
+    { id: "overview", label: "Analytics", icon: BarChart3 },
+    { id: "products", label: "Products & WebP", icon: Package },
+    { id: "orders", label: "Orders", icon: ShoppingCart },
+    { id: "cms", label: "Storefront CMS", icon: Settings },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#050506] text-white">
+      {/* Admin Top Header */}
+      <header className="no-print sticky top-0 z-30 border-b border-white/[0.08] bg-[#08080c]/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3.5">
+            <BrandLogo size="sm" />
+            <div className="hidden border-s border-white/15 ps-3.5 sm:block">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/85">
+                ADMIN PORTAL
+              </p>
+              <p className="font-mono text-[10px] text-white/45">
+                {adminEmail} · {isSupabaseLive ? "Supabase Live" : "Local Preview"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-2 font-mono text-[11px] text-white/80 hover:border-white hover:text-white"
+            >
+              View Store <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="inline-flex items-center gap-1.5 rounded-full border border-red-500/25 px-3.5 py-2 font-mono text-[11px] text-red-300 hover:bg-red-500/15"
+            >
+              <LogOut className="h-3.5 w-3.5" /> Sign Out
+            </button>
+          </div>
+        </div>
+
+        {/* Tab Bar */}
+        <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 pb-3 sm:px-6 lg:px-8">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition ${
+                  active
+                    ? "bg-white text-black"
+                    : "border border-white/10 bg-white/[0.02] text-white/65 hover:text-white"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {tab === "overview" && (
+          <div className="space-y-8">
+            {/* KPI Grid */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="glass-card rounded-2xl p-5">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-white/50">
+                  Total Revenue
+                </p>
+                <p className="mt-2 font-mono text-2xl font-bold text-white">
+                  {formatEGP(totalRevenue)}
+                </p>
+                <p className="mt-1 flex items-center gap-1 text-[11px] text-emerald-400">
+                  <TrendingUp className="h-3.5 w-3.5" />
+                  {validOrders.length} active orders
+                </p>
+              </div>
+
+              <div className="glass-card rounded-2xl p-5">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-white/50">
+                  Avg Order Value
+                </p>
+                <p className="mt-2 font-mono text-2xl font-bold text-white">
+                  {formatEGP(avgOrderValue)}
+                </p>
+                <p className="mt-1 text-[11px] text-white/45">
+                  Across Egypt COD & InstaPay
+                </p>
+              </div>
+
+              <div className="glass-card rounded-2xl p-5">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-white/50">
+                  Pending / Shipped
+                </p>
+                <p className="mt-2 font-mono text-2xl font-bold text-white">
+                  {statusCounts.pending} / {statusCounts.shipped}
+                </p>
+                <p className="mt-1 text-[11px] text-white/45">
+                  Confirmed: {statusCounts.confirmed} · Delivered:{" "}
+                  {statusCounts.delivered}
+                </p>
+              </div>
+
+              <div className="glass-card rounded-2xl p-5">
+                <p className="font-mono text-[10px] uppercase tracking-widest text-amber-300">
+                  Low Stock Alerts
+                </p>
+                <p className="mt-2 font-mono text-2xl font-bold text-amber-300">
+                  {lowStockVariants.length}
+                </p>
+                <p className="mt-1 text-[11px] text-white/45">
+                  Variants with ≤ 3 pieces left
+                </p>
+              </div>
+            </div>
+
+            {/* Order Status Visual Distribution + Low Stock Alerts */}
+            <div className="grid gap-6 lg:grid-cols-12">
+              <div className="rounded-3xl border border-white/[0.08] bg-[#0b0b10] p-6 lg:col-span-7">
+                <h2 className="mb-5 font-display text-base font-bold uppercase text-white">
+                  Order Pipeline Breakdown
+                </h2>
+                <div className="space-y-4">
+                  {(
+                    [
+                      { label: "Pending", count: statusCounts.pending, color: "bg-amber-400" },
+                      { label: "Confirmed", count: statusCounts.confirmed, color: "bg-sky-400" },
+                      { label: "Shipped", count: statusCounts.shipped, color: "bg-purple-400" },
+                      { label: "Delivered", count: statusCounts.delivered, color: "bg-emerald-400" },
+                    ] as const
+                  ).map((row) => {
+                    const pct = orders.length
+                      ? Math.round((row.count / orders.length) * 100)
+                      : 0;
+                    return (
+                      <div key={row.label}>
+                        <div className="mb-1.5 flex justify-between font-mono text-xs">
+                          <span className="text-white/75">{row.label}</span>
+                          <span className="text-white">
+                            {row.count} ({pct}%)
+                          </span>
+                        </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                          <div
+                            className={`h-full rounded-full ${row.color}`}
+                            style={{ width: `${Math.max(4, pct)}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="rounded-3xl border border-white/[0.08] bg-[#0b0b10] p-6 lg:col-span-5">
+                <div className="mb-4 flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 text-amber-300" />
+                  <h2 className="font-display text-base font-bold uppercase text-white">
+                    Low-Stock Variants
+                  </h2>
+                </div>
+                <div className="max-h-60 space-y-2 overflow-y-auto pe-1">
+                  {lowStockVariants.slice(0, 10).map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-xs"
+                    >
+                      <div>
+                        <p className="font-semibold text-white">
+                          {item.productName}
+                        </p>
+                        <p className="font-mono text-[10px] text-white/50">
+                          {item.size} · {item.color}
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-300">
+                        {item.stock} left
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === "products" && <AdminProductsTab />}
+        {tab === "orders" && <AdminOrdersTab />}
+        {tab === "cms" && <AdminCmsTab />}
+      </main>
+    </div>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <AdminAuthGate>
+      {({ onSignOut, adminEmail }) => (
+        <AdminShell onSignOut={onSignOut} adminEmail={adminEmail} />
+      )}
+    </AdminAuthGate>
+  );
+}
