@@ -14,7 +14,7 @@ const SIZES: SizeOption[] = ["S", "M", "L", "XL", "XXL"];
 
 export function TiltProductCard({
   product,
-  tone = "ivory",
+  tone = "dark",
 }: {
   product: Product;
   tone?: "ivory" | "dark";
@@ -145,14 +145,14 @@ export function TiltProductCard({
 
           {/* Single Understated Architectural Tag */}
           {(discountPct > 0 || product.is_new_drop) && (
-            <span className="absolute start-3 top-3 z-10 rounded-[2px] bg-[#0b0b0d]/85 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#f4f1ea] backdrop-blur-sm">
+            <span className="absolute start-3 top-3 z-10 rounded-[2px] border border-white/15 bg-black/80 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-white backdrop-blur-sm">
               {discountPct > 0 ? `-${discountPct}%` : t("NEW", "جديد")}
             </span>
           )}
 
           {/* Couture Hover Quick-Add Size Strip */}
           <div className="absolute inset-x-3 bottom-3 z-20 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-            <div className="grid grid-cols-5 gap-1 rounded-[2px] bg-[#0b0b0d]/90 p-1.5 backdrop-blur-md">
+            <div className="grid grid-cols-5 gap-1 rounded-[2px] border border-white/10 bg-black/88 p-1.5 backdrop-blur-md">
               {SIZES.map((sz) => {
                 const hasStock = product.variants.some(
                   (v) => v.size === sz && v.stock > 0
@@ -168,7 +168,7 @@ export function TiltProductCard({
                       isJustAdded
                         ? "bg-emerald-400 text-black"
                         : hasStock
-                          ? "text-[#f4f1ea] hover:bg-[#f4f1ea] hover:text-[#0b0b0d]"
+                          ? "text-white hover:bg-white hover:text-black"
                           : "cursor-not-allowed text-white/25 line-through"
                     }`}
                   >

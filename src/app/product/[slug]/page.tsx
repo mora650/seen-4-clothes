@@ -223,7 +223,7 @@ export default function ProductDetailPage() {
             <span>{product.fit_type}</span>
           </div>
 
-          <h1 className="mt-3 font-display text-3xl font-normal tracking-[-0.02em] text-[#f4f1ea] sm:text-5xl">
+          <h1 className="mt-3 font-display text-3xl font-normal tracking-[-0.02em] text-white sm:text-5xl">
             {locale === "ar" ? product.name_ar : product.name_en}
           </h1>
 
@@ -340,7 +340,7 @@ export default function ProductDetailPage() {
             type="button"
             disabled={stockCount <= 0}
             onClick={handleAddToBag}
-            className="mt-7 flex w-full items-center justify-center gap-2.5 rounded-[2px] bg-[#f4f1ea] py-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0b0b0d] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-7 flex w-full items-center justify-center gap-2.5 rounded-[2px] bg-white py-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {addedFeedback ? (
               <>

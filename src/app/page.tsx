@@ -101,18 +101,16 @@ export default function HomePage() {
   };
 
   return (
-    <div className="relative overflow-hidden">
+    <div className="relative overflow-hidden bg-[#050507] text-white">
       {/* CHAPTER 1: DEEP OBSIDIAN 3D ATELIER HERO */}
       <section
         ref={heroSectionRef}
-        className="relative flex min-h-[86vh] flex-col justify-between overflow-hidden bg-[#070708]"
+        className="relative flex min-h-[86vh] flex-col justify-between overflow-hidden bg-[#050507]"
       >
-        {/* Live Three.js Mirror-Chrome Sculpture + Chiaroscuro Fashion Backdrop */}
         <div className="absolute inset-0 z-0">
           <HeroCanvasWrapper scrollProgress={heroScroll} />
         </div>
 
-        {/* Center Editorial Composition */}
         <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 items-center px-4 py-20 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 26 }}
@@ -120,11 +118,11 @@ export default function HomePage() {
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className="max-w-xl"
           >
-            <p className="mb-6 font-mono text-[10px] uppercase tracking-[0.3em] text-[#d4d0c8]/70">
+            <p className="mb-6 font-mono text-[10px] uppercase tracking-[0.3em] text-white/50">
               {t("CAIRO ATELIER · AUTUMN / WINTER", "أتليه القاهرة · خريف وشتاء")}
             </p>
 
-            <h1 className="font-display text-6xl font-normal leading-[0.94] tracking-[-0.02em] text-[#f4f1ea] sm:text-7xl lg:text-[5.75rem]">
+            <h1 className="font-display text-6xl font-normal leading-[0.94] tracking-[-0.02em] text-white sm:text-7xl lg:text-[5.75rem]">
               {locale === "ar" ? (
                 <span className="text-chrome font-bold">
                   {settings.hero_headline_ar}
@@ -137,7 +135,7 @@ export default function HomePage() {
               )}
             </h1>
 
-            <p className="mt-7 max-w-md text-sm leading-relaxed text-[#f4f1ea]/60 sm:text-[15px]">
+            <p className="mt-7 max-w-md text-sm leading-relaxed text-white/55 sm:text-[15px]">
               {t(
                 "Heavyweight architectural streetwear curated across our 4 Cairo & Giza flagships.",
                 "تشكيلة ستريت وير رجالي فاخرة بقطن ثقيل عبر فروعنا الأربعة في القاهرة والجيزة."
@@ -147,7 +145,7 @@ export default function HomePage() {
             <div className="mt-10 flex flex-wrap items-center gap-4">
               <Link
                 href="/shop"
-                className="inline-flex items-center gap-2.5 rounded-[2px] bg-[#f4f1ea] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0b0b0d] transition hover:bg-white"
+                className="inline-flex items-center gap-2.5 rounded-[2px] bg-white px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-black transition hover:bg-white/90"
               >
                 <span>{t("Shop Collection", "تسوّق التشكيلة")}</span>
                 <ArrowUpRight className="h-4 w-4" />
@@ -155,7 +153,7 @@ export default function HomePage() {
 
               <a
                 href="#showrooms"
-                className="inline-flex items-center gap-2 rounded-[2px] border border-[#f4f1ea]/25 px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#f4f1ea] transition hover:border-[#f4f1ea] hover:bg-[#f4f1ea]/5"
+                className="inline-flex items-center gap-2 rounded-[2px] border border-white/25 px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.22em] text-white transition hover:border-white hover:bg-white/[0.05]"
               >
                 <span>{t("4 Showrooms", "الفروع الأربعة")}</span>
               </a>
@@ -163,7 +161,6 @@ export default function HomePage() {
           </motion.div>
         </div>
 
-        {/* Subtle Architectural Bottom Showroom Index */}
         <div className="relative z-10 border-t border-white/[0.07]">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 font-mono text-[10px] uppercase tracking-[0.24em] text-white/40 sm:px-6 lg:px-8">
             <span>01 HELIOPOLIS</span>
@@ -174,17 +171,19 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CHAPTER 2: WARM ALABASTER IVORY COLLECTION GALLERY (OFFICIAL LOGO PALETTE) */}
-      <section className="gsap-reveal bg-[#f4f1ea] py-24 text-[#0b0b0d] sm:py-32">
+      {/* CHAPTER 2: MIDNIGHT GRAPHITE COLLECTION GALLERY */}
+      <section className="gsap-reveal border-t border-white/[0.06] bg-[#08080c] py-24 text-white sm:py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-14 flex flex-col justify-between gap-8 border-b border-black/10 pb-8 md:flex-row md:items-end">
+          <div className="mb-14 flex flex-col justify-between gap-8 border-b border-white/[0.08] pb-8 md:flex-row md:items-end">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-black/45">
+              <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-white/40">
                 {t("NEW SEASON CURATION", "تشكيلة الموسم الجديد")}
               </p>
-              <h2 className="mt-2 font-display text-4xl font-normal tracking-[-0.02em] text-[#0b0b0d] sm:text-5xl">
+              <h2 className="mt-2 font-display text-4xl font-normal tracking-[-0.02em] text-white sm:text-5xl">
                 {t("Latest", "أحدث")}{" "}
-                <span className="italic">{t("Arrivals", "الإصدارات")}</span>
+                <span className="italic text-chrome">
+                  {t("Arrivals", "الإصدارات")}
+                </span>
               </h2>
             </div>
 
@@ -195,8 +194,8 @@ export default function HomePage() {
                 onClick={() => setActiveCategoryTab("all")}
                 className={`border-b pb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
                   activeCategoryTab === "all"
-                    ? "border-[#0b0b0d] text-[#0b0b0d]"
-                    : "border-transparent text-black/45 hover:text-black"
+                    ? "border-white text-white"
+                    : "border-transparent text-white/45 hover:text-white"
                 }`}
               >
                 {t("All", "الكل")}
@@ -210,8 +209,8 @@ export default function HomePage() {
                     onClick={() => setActiveCategoryTab(cat.id)}
                     className={`border-b pb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
                       activeCategoryTab === cat.id
-                        ? "border-[#0b0b0d] text-[#0b0b0d]"
-                        : "border-transparent text-black/45 hover:text-black"
+                        ? "border-white text-white"
+                        : "border-transparent text-white/45 hover:text-white"
                     }`}
                   >
                     {locale === "ar" ? cat.name_ar : cat.name_en}
@@ -220,21 +219,16 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Spacious 3-Column Editorial Gallery */}
           <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
             {featuredProducts.map((product) => (
-              <TiltProductCard
-                key={product.id}
-                product={product}
-                tone="ivory"
-              />
+              <TiltProductCard key={product.id} product={product} tone="dark" />
             ))}
           </div>
 
           <div className="mt-16 text-center">
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2.5 rounded-[2px] border border-[#0b0b0d] px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0b0b0d] transition hover:bg-[#0b0b0d] hover:text-[#f4f1ea]"
+              className="inline-flex items-center gap-2.5 rounded-[2px] border border-white/25 px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-white transition hover:border-white hover:bg-white hover:text-black"
             >
               <span>{t("View Full Collection", "عرض كل المنتجات")}</span>
               <ArrowUpRight className="h-4 w-4" />
@@ -246,7 +240,7 @@ export default function HomePage() {
       {/* CHAPTER 3: DEEP OBSIDIAN EDITORIAL LOOKBOOK */}
       <section
         id="lookbook"
-        className="gsap-reveal bg-[#070708] py-24 text-[#f4f1ea] sm:py-32"
+        className="gsap-reveal border-t border-white/[0.06] bg-[#050507] py-24 text-white sm:py-32"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-14 flex flex-col justify-between gap-6 border-b border-white/[0.08] pb-8 md:flex-row md:items-end">
@@ -254,7 +248,7 @@ export default function HomePage() {
               <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-white/40">
                 {t("EDITORIAL ARCHIVE", "إطلالات مختارة")}
               </p>
-              <h2 className="mt-2 font-display text-4xl font-normal tracking-[-0.02em] text-[#f4f1ea] sm:text-5xl">
+              <h2 className="mt-2 font-display text-4xl font-normal tracking-[-0.02em] text-white sm:text-5xl">
                 {t("Shop the", "تسوّق")}{" "}
                 <span className="italic text-chrome">Lookbook</span>
               </h2>
@@ -271,7 +265,7 @@ export default function HomePage() {
                   }}
                   className={`border-b pb-1 font-mono text-xs tracking-widest transition ${
                     activeSlideIdx === idx
-                      ? "border-[#f4f1ea] text-[#f4f1ea]"
+                      ? "border-white text-white"
                       : "border-transparent text-white/35 hover:text-white/75"
                   }`}
                 >
@@ -282,7 +276,7 @@ export default function HomePage() {
           </div>
 
           <div className="grid items-center gap-12 lg:grid-cols-12">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] bg-[#101014] ring-1 ring-white/[0.08] lg:col-span-7">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] bg-[#0e0e13] ring-1 ring-white/[0.08] lg:col-span-7">
               <Image
                 src={currentLook.image_url}
                 alt={currentLook.title_en}
@@ -307,7 +301,7 @@ export default function HomePage() {
                     <span
                       className={`relative flex h-8 w-8 items-center justify-center rounded-full border transition ${
                         isSelected
-                          ? "scale-110 border-white bg-[#f4f1ea] text-[#0b0b0d]"
+                          ? "scale-110 border-white bg-white text-black"
                           : "border-white/60 bg-black/75 text-white backdrop-blur-md hover:scale-110"
                       }`}
                     >
@@ -334,7 +328,7 @@ export default function HomePage() {
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -12 }}
-                    className="rounded-[2px] border border-white/[0.09] bg-[#0e0e11] p-7"
+                    className="rounded-[2px] border border-white/[0.09] bg-[#0b0b10] p-7"
                   >
                     <div className="mb-5 flex items-center justify-between">
                       <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-white/45">
@@ -361,7 +355,7 @@ export default function HomePage() {
                       )}
                     </div>
 
-                    <h3 className="font-display text-2xl font-normal text-[#f4f1ea]">
+                    <h3 className="font-display text-2xl font-normal text-white">
                       {locale === "ar"
                         ? hotspotProduct.name_ar
                         : hotspotProduct.name_en}
@@ -373,7 +367,7 @@ export default function HomePage() {
                     </p>
 
                     <div className="mt-5 flex items-baseline gap-3">
-                      <span className="font-mono text-base font-semibold text-[#f4f1ea]">
+                      <span className="font-mono text-base font-semibold text-white">
                         {formatEGP(
                           hotspotProduct.sale_price_egp ??
                             hotspotProduct.price_egp,
@@ -391,21 +385,21 @@ export default function HomePage() {
                       <button
                         type="button"
                         onClick={() => handleQuickAddProduct(hotspotProduct)}
-                        className="flex flex-1 items-center justify-center gap-2 rounded-[2px] bg-[#f4f1ea] py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0b0b0d] transition hover:bg-white"
+                        className="flex flex-1 items-center justify-center gap-2 rounded-[2px] bg-white py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-black transition hover:bg-white/90"
                       >
                         <ShoppingBag className="h-3.5 w-3.5" />
                         {t("Add to Bag", "أضف للحقيبة")}
                       </button>
                       <Link
                         href={`/product/${hotspotProduct.slug}`}
-                        className="flex items-center justify-center rounded-[2px] border border-white/20 px-5 py-3.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#f4f1ea] transition hover:border-white"
+                        className="flex items-center justify-center rounded-[2px] border border-white/20 px-5 py-3.5 text-[11px] font-medium uppercase tracking-[0.2em] text-white transition hover:border-white"
                       >
                         {t("View", "التفاصيل")}
                       </Link>
                     </div>
                   </motion.div>
                 ) : (
-                  <div className="rounded-[2px] border border-white/[0.08] bg-[#0e0e11] p-10 text-center text-sm text-white/50">
+                  <div className="rounded-[2px] border border-white/[0.08] bg-[#0b0b10] p-10 text-center text-sm text-white/50">
                     {t(
                       "Tap the pin on the photo to inspect the piece.",
                       "اضغط على النقطة المضيئة لاستعراض القطعة."
@@ -418,7 +412,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CHAPTER 4: WARM IVORY ARCHITECTURAL SHOWROOMS DIRECTORY */}
+      {/* CHAPTER 4: MIDNIGHT GRAPHITE ARCHITECTURAL SHOWROOMS DIRECTORY */}
       <ShowroomsSection />
     </div>
   );

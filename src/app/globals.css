@@ -1,16 +1,13 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-obsidian: #070708;
-  --color-obsidian-soft: #0e0e11;
-  --color-obsidian-card: #121216;
+  --color-obsidian: #050507;
+  --color-obsidian-soft: #09090d;
+  --color-obsidian-card: #0e0e14;
   --color-obsidian-border: rgba(255, 255, 255, 0.08);
-  --color-ivory: #f4f1ea;
-  --color-ivory-muted: #e8e3d9;
-  --color-ink: #0b0b0d;
   --color-offwhite: #f5f5f7;
-  --color-chrome: #d4d0c8;
-  --color-muted: #8b8f99;
+  --color-chrome: #dce1ec;
+  --color-muted: #8e94a2;
   --font-didone: var(--font-bodoni), Georgia, serif;
   --font-display: var(--font-bodoni), var(--font-cairo), Georgia, serif;
   --font-sans: var(--font-jakarta), var(--font-cairo), sans-serif;
@@ -19,10 +16,8 @@
 
 :root {
   color-scheme: dark;
-  --bg-obsidian: #070708;
-  --bg-ivory: #f4f1ea;
-  --text-primary: #f5f5f7;
-  --text-ink: #0b0b0d;
+  --bg-obsidian: #050507;
+  --text-primary: #ffffff;
 }
 
 * {
@@ -44,9 +39,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Liquid Chrome / Champagne Metallic Text */
+/* Pure Cool Liquid-Platinum Chrome Text */
 .text-chrome {
-  background: linear-gradient(135deg, #ffffff 0%, #e5e1d8 42%, #9a968e 75%, #f5f3ee 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #dce1ec 38%, #8891a4 72%, #ffffff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

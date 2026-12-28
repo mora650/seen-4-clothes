@@ -81,7 +81,7 @@ export default function RootLayout({
       className={`${bodoni.variable} ${jakarta.variable} ${cairo.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-[#070708] text-[#f5f5f7] antialiased selection:bg-[#0a0a0c] selection:text-[#f4f1ea]">
+      <body className="min-h-screen bg-[#050507] text-white antialiased selection:bg-white selection:text-black">
         <Providers>{children}</Providers>
       </body>
     </html>

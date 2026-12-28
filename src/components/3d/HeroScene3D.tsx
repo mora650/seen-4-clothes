@@ -61,7 +61,7 @@ export default function HeroScene3D({
     keyLight.position.set(5, 6, 5);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0xeae6dd, 2.2, 18);
+    const rimLight = new THREE.PointLight(0xdce3f2, 2.2, 18);
     rimLight.position.set(-4, 2, 3);
     scene.add(rimLight);
 
@@ -107,17 +107,17 @@ export default function HeroScene3D({
     g2.translate(-0.08, -0.12, -0.11);
 
     const mirrorChromeMat = new THREE.MeshStandardMaterial({
-      color: 0xf7f5f0,
+      color: 0xffffff,
       metalness: 1.0,
       roughness: 0.06,
       envMapIntensity: 2.2,
     });
 
     const champagneChromeMat = new THREE.MeshStandardMaterial({
-      color: 0xd6d0c4,
+      color: 0xc9d2e3,
       metalness: 0.96,
-      roughness: 0.12,
-      envMapIntensity: 1.9,
+      roughness: 0.11,
+      envMapIntensity: 1.95,
     });
 
     const emblemGroup = new THREE.Group();
@@ -138,7 +138,7 @@ export default function HeroScene3D({
       envMapIntensity: 2.4,
     });
     const ringMat2 = new THREE.MeshStandardMaterial({
-      color: 0xb8b3a8,
+      color: 0x9aa4b8,
       metalness: 0.95,
       roughness: 0.2,
     });
@@ -158,7 +158,7 @@ export default function HeroScene3D({
     const particleGeo = new THREE.BufferGeometry();
     particleGeo.setAttribute("position", new THREE.BufferAttribute(posArray, 3));
     const particleMat = new THREE.PointsMaterial({
-      color: 0xeae6dd,
+      color: 0xdce3f2,
       size: 0.025,
       transparent: true,
       opacity: 0.45,

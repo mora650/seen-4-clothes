@@ -27,7 +27,7 @@ export function Navbar() {
   ];
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-white/[0.07] bg-[#070708]/90 backdrop-blur-xl">
+    <header className="no-print sticky top-0 z-40 border-b border-white/[0.07] bg-[#050507]/90 backdrop-blur-xl">
       <div className="mx-auto grid h-[72px] max-w-7xl grid-cols-3 items-center px-4 sm:px-6 lg:px-8">
         {/* Left Zone: Mobile Trigger OR Clean Editorial Links */}
         <div className="flex items-center">
@@ -87,7 +87,7 @@ export function Navbar() {
             type="button"
             onClick={openCart}
             aria-label="Open shopping bag"
-            className="inline-flex items-center gap-2 rounded-[2px] bg-[#f4f1ea] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0b0b0d] transition hover:bg-white"
+            className="inline-flex items-center gap-2 rounded-[2px] bg-white px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-black transition hover:bg-white/90"
           >
             <ShoppingBag className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{t("Bag", "الحقيبة")}</span>
