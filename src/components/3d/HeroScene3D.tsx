@@ -1,265 +1,243 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Float, Lightformer, Sparkles } from "@react-three/drei";
+import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 /**
- * Undulating sculptural dark-silk fabric wave behind the 3D SEEN emblem
+ * Direct Imperative Three.js Mirror-Chrome Sculpture of SEEN 4 clothes'
+ * iconic Overlapping Double-Check Wing Emblem (✓✓) using RoomEnvironment PMREM.
+ * Zero React reconciler overhead — locked 60fps studio reflections.
  */
-function FabricWaveBackdrop() {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const geometry = useMemo(() => {
-    return new THREE.PlaneGeometry(14, 9, 48, 32);
-  }, []);
-
-  useFrame(({ clock }) => {
-    const mesh = meshRef.current;
-    if (!mesh) return;
-    const t = clock.getElapsedTime();
-    const pos = mesh.geometry.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const y = pos.getY(i);
-      const z =
-        Math.sin(x * 0.55 + t * 0.7) * 0.35 +
-        Math.cos(y * 0.6 + t * 0.55) * 0.28;
-      pos.setZ(i, z);
-    }
-    pos.needsUpdate = true;
-    mesh.geometry.computeVertexNormals();
-  });
-
-  return (
-    <mesh
-      ref={meshRef}
-      geometry={geometry}
-      position={[0, 0, -2.5]}
-      rotation={[-0.12, 0, 0]}
-    >
-      <meshPhysicalMaterial
-        color="#0c0d12"
-        metalness={0.82}
-        roughness={0.32}
-        clearcoat={0.6}
-        clearcoatRoughness={0.25}
-        side={THREE.DoubleSide}
-      />
-    </mesh>
-  );
-}
-
-/**
- * Custom 3D Extruded Liquid-Chrome Sculpture of SEEN 4 clothes' iconic
- * Overlapping Double-Check Wing Emblem (✓✓) inside dual orbital chrome rings.
- */
-function SeenDoubleCheckSculpture({
-  scrollProgress,
-}: {
-  scrollProgress: number;
-}) {
-  const groupRef = useRef<THREE.Group>(null);
-  const emblemRef = useRef<THREE.Group>(null);
-  const ring1Ref = useRef<THREE.Mesh>(null);
-  const ring2Ref = useRef<THREE.Mesh>(null);
-
-  const { leftWingGeo, rightWingGeo } = useMemo(() => {
-    const extrudeSettings: THREE.ExtrudeGeometryOptions = {
-      depth: 0.2,
-      bevelEnabled: true,
-      bevelThickness: 0.045,
-      bevelSize: 0.032,
-      bevelSegments: 5,
-    };
-
-    // Left sharp checkmark wing
-    const s1 = new THREE.Shape();
-    s1.moveTo(-1.08, 0.06);
-    s1.lineTo(-0.34, -0.72);
-    s1.lineTo(0.68, 1.02);
-    s1.lineTo(-0.24, -0.2);
-    s1.closePath();
-
-    // Right parallel sharp checkmark wing
-    const s2 = new THREE.Shape();
-    s2.moveTo(-0.56, 0.06);
-    s2.lineTo(0.18, -0.72);
-    s2.lineTo(1.2, 1.02);
-    s2.lineTo(0.28, -0.2);
-    s2.closePath();
-
-    const g1 = new THREE.ExtrudeGeometry(s1, extrudeSettings);
-    const g2 = new THREE.ExtrudeGeometry(s2, extrudeSettings);
-
-    // Center both wings around origin
-    g1.translate(-0.06, -0.1, -0.1);
-    g2.translate(-0.06, -0.1, -0.1);
-
-    return { leftWingGeo: g1, rightWingGeo: g2 };
-  }, []);
-
-  useFrame((state, delta) => {
-    const t = state.clock.getElapsedTime();
-    const targetRotY = state.pointer.x * 0.6 + scrollProgress * 1.35;
-    const targetRotX = -state.pointer.y * 0.35 + scrollProgress * 0.28;
-
-    if (groupRef.current) {
-      groupRef.current.rotation.y = THREE.MathUtils.lerp(
-        groupRef.current.rotation.y,
-        targetRotY,
-        Math.min(1, delta * 3.5)
-      );
-      groupRef.current.rotation.x = THREE.MathUtils.lerp(
-        groupRef.current.rotation.x,
-        targetRotX,
-        Math.min(1, delta * 3.5)
-      );
-      groupRef.current.position.y = THREE.MathUtils.lerp(
-        groupRef.current.position.y,
-        -scrollProgress * 0.85,
-        Math.min(1, delta * 4)
-      );
-    }
-
-    if (emblemRef.current) {
-      emblemRef.current.rotation.y = Math.sin(t * 0.55) * 0.32;
-      emblemRef.current.rotation.z = Math.cos(t * 0.4) * 0.05;
-    }
-    if (ring1Ref.current) {
-      ring1Ref.current.rotation.x = t * 0.32 + 0.6;
-      ring1Ref.current.rotation.y = t * 0.18;
-    }
-    if (ring2Ref.current) {
-      ring2Ref.current.rotation.x = -t * 0.22 - 0.5;
-      ring2Ref.current.rotation.z = t * 0.28;
-    }
-  });
-
-  return (
-    <group ref={groupRef} position={[1.15, 0.05, 0]}>
-      <Float speed={1.7} rotationIntensity={0.22} floatIntensity={0.5}>
-        {/* Official SEEN Overlapping Double-Check Wing Emblem in 3D Liquid Chrome */}
-        <group ref={emblemRef} scale={1.08}>
-          <mesh geometry={leftWingGeo} position={[0, 0, 0.06]} castShadow>
-            <meshPhysicalMaterial
-              color="#f2f5fb"
-              metalness={0.98}
-              roughness={0.07}
-              clearcoat={1}
-              clearcoatRoughness={0.04}
-              reflectivity={1}
-              envMapIntensity={1.9}
-            />
-          </mesh>
-
-          <mesh geometry={rightWingGeo} position={[0, 0, -0.06]} castShadow>
-            <meshPhysicalMaterial
-              color="#cfd6e3"
-              metalness={0.96}
-              roughness={0.11}
-              clearcoat={1}
-              clearcoatRoughness={0.06}
-              reflectivity={1}
-              envMapIntensity={1.75}
-            />
-          </mesh>
-        </group>
-
-        {/* Outer Brushed Chrome Orbital Ring 1 */}
-        <mesh ref={ring1Ref}>
-          <torusGeometry args={[1.75, 0.02, 16, 120]} />
-          <meshPhysicalMaterial
-            color="#ffffff"
-            metalness={1}
-            roughness={0.12}
-            envMapIntensity={2}
-          />
-        </mesh>
-
-        {/* Outer Brushed Chrome Orbital Ring 2 */}
-        <mesh ref={ring2Ref}>
-          <torusGeometry args={[2.06, 0.013, 16, 120]} />
-          <meshPhysicalMaterial
-            color="#9aa1b0"
-            metalness={0.95}
-            roughness={0.22}
-          />
-        </mesh>
-      </Float>
-    </group>
-  );
-}
-
 export default function HeroScene3D({
   scrollProgress = 0,
 }: {
   scrollProgress?: number;
 }) {
-  return (
-    <Canvas
-      dpr={[1, 1.75]}
-      camera={{ position: [0, 0, 5.4], fov: 42 }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      className="h-full w-full"
-    >
-      {/* Procedural Studio Lighting — Zero External HDR Fetches */}
-      <ambientLight intensity={0.25} />
-      <spotLight
-        position={[6, 6, 6]}
-        angle={0.45}
-        penumbra={0.8}
-        intensity={2.6}
-        color="#ffffff"
-      />
-      <pointLight position={[-5, -3, 3]} intensity={1.5} color="#a4b1cc" />
-      <pointLight position={[0, 4, -3]} intensity={1.3} color="#dce3f0" />
+  const containerRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef(scrollProgress);
 
-      <Environment resolution={256}>
-        <Lightformer
-          form="rect"
-          intensity={3.4}
-          position={[0, 5, 2]}
-          scale={[10, 2, 1]}
-          color="#ffffff"
-        />
-        <Lightformer
-          form="rect"
-          intensity={2.4}
-          position={[-6, 1, 2]}
-          rotation={[0, Math.PI / 2, 0]}
-          scale={[6, 4, 1]}
-          color="#c9d3e8"
-        />
-        <Lightformer
-          form="ring"
-          intensity={2.6}
-          position={[5, -2, 3]}
-          rotation={[0, -Math.PI / 3, 0]}
-          scale={4}
-          color="#e5e9f2"
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.5}
-          position={[0, -5, 0]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          scale={[12, 6, 1]}
-          color="#1f232e"
-        />
-      </Environment>
+  useEffect(() => {
+    scrollRef.current = scrollProgress;
+  }, [scrollProgress]);
 
-      <FabricWaveBackdrop />
-      <SeenDoubleCheckSculpture scrollProgress={scrollProgress} />
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
 
-      <Sparkles
-        count={48}
-        scale={[10, 6, 5]}
-        size={1.6}
-        speed={0.35}
-        opacity={0.45}
-        color="#e2e7f0"
-      />
-    </Canvas>
-  );
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      return;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.3;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(
+      38,
+      container.clientWidth / Math.max(1, container.clientHeight),
+      0.1,
+      100
+    );
+    camera.position.set(0, 0, 5.8);
+
+    // Authentic Studio Mirror-Chrome Environment via RoomEnvironment
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = envRT.texture;
+
+    // Dramatic 3-Point Runway Lighting
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+    keyLight.position.set(5, 6, 5);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.PointLight(0xeae6dd, 2.2, 18);
+    rimLight.position.set(-4, 2, 3);
+    scene.add(rimLight);
+
+    const underLight = new THREE.PointLight(0x9ca5b8, 1.2, 15);
+    underLight.position.set(2, -4, 3);
+    scene.add(underLight);
+
+    // Root sculpture positioned gracefully on the right side of the Hero
+    const rootGroup = new THREE.Group();
+    const updatePositionForWidth = (w: number) => {
+      rootGroup.position.set(w < 768 ? 0 : 1.45, 0.05, 0);
+      rootGroup.scale.setScalar(w < 768 ? 0.72 : 1.05);
+    };
+    updatePositionForWidth(container.clientWidth);
+    scene.add(rootGroup);
+
+    // Sculpt Official SEEN Overlapping Double-Check Wing Emblem (✓✓)
+    const extrudeSettings: THREE.ExtrudeGeometryOptions = {
+      depth: 0.22,
+      bevelEnabled: true,
+      bevelThickness: 0.048,
+      bevelSize: 0.036,
+      bevelSegments: 6,
+    };
+
+    const s1 = new THREE.Shape();
+    s1.moveTo(-1.08, 0.06);
+    s1.lineTo(-0.34, -0.72);
+    s1.lineTo(0.68, 1.04);
+    s1.lineTo(-0.24, -0.2);
+    s1.closePath();
+
+    const s2 = new THREE.Shape();
+    s2.moveTo(-0.54, 0.06);
+    s2.lineTo(0.2, -0.72);
+    s2.lineTo(1.22, 1.04);
+    s2.lineTo(0.3, -0.2);
+    s2.closePath();
+
+    const g1 = new THREE.ExtrudeGeometry(s1, extrudeSettings);
+    const g2 = new THREE.ExtrudeGeometry(s2, extrudeSettings);
+    g1.translate(-0.08, -0.12, -0.11);
+    g2.translate(-0.08, -0.12, -0.11);
+
+    const mirrorChromeMat = new THREE.MeshStandardMaterial({
+      color: 0xf7f5f0,
+      metalness: 1.0,
+      roughness: 0.06,
+      envMapIntensity: 2.2,
+    });
+
+    const champagneChromeMat = new THREE.MeshStandardMaterial({
+      color: 0xd6d0c4,
+      metalness: 0.96,
+      roughness: 0.12,
+      envMapIntensity: 1.9,
+    });
+
+    const emblemGroup = new THREE.Group();
+    const mesh1 = new THREE.Mesh(g1, mirrorChromeMat);
+    mesh1.position.z = 0.08;
+    const mesh2 = new THREE.Mesh(g2, champagneChromeMat);
+    mesh2.position.z = -0.08;
+    emblemGroup.add(mesh1, mesh2);
+    rootGroup.add(emblemGroup);
+
+    // Ultra-thin Couture Orbital Rings
+    const ringGeo1 = new THREE.TorusGeometry(1.78, 0.012, 16, 140);
+    const ringGeo2 = new THREE.TorusGeometry(2.12, 0.008, 16, 140);
+    const ringMat1 = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      metalness: 1.0,
+      roughness: 0.1,
+      envMapIntensity: 2.4,
+    });
+    const ringMat2 = new THREE.MeshStandardMaterial({
+      color: 0xb8b3a8,
+      metalness: 0.95,
+      roughness: 0.2,
+    });
+
+    const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
+    const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
+    rootGroup.add(ring1, ring2);
+
+    // Subtle Silver Ambient Dust Particles
+    const particleCount = 60;
+    const posArray = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      posArray[i * 3] = (Math.random() - 0.5) * 9;
+      posArray[i * 3 + 1] = (Math.random() - 0.5) * 5.5;
+      posArray[i * 3 + 2] = (Math.random() - 0.5) * 4;
+    }
+    const particleGeo = new THREE.BufferGeometry();
+    particleGeo.setAttribute("position", new THREE.BufferAttribute(posArray, 3));
+    const particleMat = new THREE.PointsMaterial({
+      color: 0xeae6dd,
+      size: 0.025,
+      transparent: true,
+      opacity: 0.45,
+    });
+    const particles = new THREE.Points(particleGeo, particleMat);
+    scene.add(particles);
+
+    // Pointer tracking
+    const pointer = { x: 0, y: 0 };
+    const onPointerMove = (e: MouseEvent) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    };
+    window.addEventListener("mousemove", onPointerMove, { passive: true });
+
+    // Resize handling
+    const ro = new ResizeObserver(() => {
+      if (!container) return;
+      const w = container.clientWidth;
+      const h = Math.max(1, container.clientHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      updatePositionForWidth(w);
+    });
+    ro.observe(container);
+
+    // Animation loop
+    let rafId = 0;
+    const clock = new THREE.Clock();
+
+    const animate = () => {
+      rafId = window.requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      const sp = scrollRef.current;
+
+      const targetY = pointer.x * 0.48 + sp * 1.1;
+      const targetX = -pointer.y * 0.28 + sp * 0.25;
+
+      rootGroup.rotation.y += (targetY - rootGroup.rotation.y) * 0.05;
+      rootGroup.rotation.x += (targetX - rootGroup.rotation.x) * 0.05;
+      rootGroup.position.y = Math.sin(t * 1.1) * 0.12 - sp * 0.7;
+
+      emblemGroup.rotation.y = Math.sin(t * 0.55) * 0.34;
+      emblemGroup.rotation.z = Math.cos(t * 0.4) * 0.04;
+
+      ring1.rotation.x = t * 0.24 + 0.75;
+      ring1.rotation.y = t * 0.14;
+      ring2.rotation.x = -t * 0.18 - 0.55;
+      ring2.rotation.z = t * 0.22;
+
+      particles.rotation.y = t * 0.03;
+
+      renderer.render(scene, camera);
+    };
+    animate();
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("mousemove", onPointerMove);
+      ro.disconnect();
+      g1.dispose();
+      g2.dispose();
+      ringGeo1.dispose();
+      ringGeo2.dispose();
+      particleGeo.dispose();
+      mirrorChromeMat.dispose();
+      champagneChromeMat.dispose();
+      ringMat1.dispose();
+      ringMat2.dispose();
+      particleMat.dispose();
+      envRT.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
+    };
+  }, []);
+
+  return <div ref={containerRef} className="h-full w-full" />;
 }

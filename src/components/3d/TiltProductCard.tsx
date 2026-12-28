@@ -12,7 +12,13 @@ import { formatEGP } from "@/lib/utils";
 
 const SIZES: SizeOption[] = ["S", "M", "L", "XL", "XXL"];
 
-export function TiltProductCard({ product }: { product: Product }) {
+export function TiltProductCard({
+  product,
+  tone = "ivory",
+}: {
+  product: Product;
+  tone?: "ivory" | "dark";
+}) {
   const { locale, t } = useLanguage();
   const { addItem } = useCart();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -20,6 +26,8 @@ export function TiltProductCard({ product }: { product: Product }) {
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
   const [isHovered, setIsHovered] = useState(false);
   const [addedSize, setAddedSize] = useState<SizeOption | null>(null);
+
+  const isIvory = tone === "ivory";
 
   const effectivePrice = product.sale_price_egp ?? product.price_egp;
   const discountPct =
@@ -46,8 +54,8 @@ export function TiltProductCard({ product }: { product: Product }) {
     const x = (e.clientX - rect.left) / rect.width;
     const y = (e.clientY - rect.top) / rect.height;
     setTilt({
-      rotateX: (0.5 - y) * 5,
-      rotateY: (x - 0.5) * 5,
+      rotateX: (0.5 - y) * 4,
+      rotateY: (x - 0.5) * 4,
     });
   };
 
@@ -92,21 +100,25 @@ export function TiltProductCard({ product }: { product: Product }) {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{ perspective: 1200 }}
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       className="group relative"
     >
-      {/* Clean Open Editorial Image Frame */}
+      {/* Couture Sharp Architectural Image Frame */}
       <div
         style={{
           transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
           transition: isHovered
-            ? "transform 0.1s ease-out"
-            : "transform 0.5s cubic-bezier(0.22, 1, 0.36, 1)",
+            ? "transform 0.12s ease-out"
+            : "transform 0.55s cubic-bezier(0.16, 1, 0.3, 1)",
         }}
-        className="relative overflow-hidden rounded-2xl bg-[#0e0e13] ring-1 ring-white/[0.08] transition-all duration-300 group-hover:ring-white/25"
+        className={`relative overflow-hidden rounded-[2px] ${
+          isIvory
+            ? "bg-[#e8e4db] ring-1 ring-black/[0.06]"
+            : "bg-[#111115] ring-1 ring-white/[0.08]"
+        }`}
       >
         <Link
           href={`/product/${product.slug}`}
@@ -131,19 +143,16 @@ export function TiltProductCard({ product }: { product: Product }) {
             />
           )}
 
-          {/* Subtle bottom gradient for quick-add legibility */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
-          {/* Single Understated Badge */}
+          {/* Single Understated Architectural Tag */}
           {(discountPct > 0 || product.is_new_drop) && (
-            <span className="absolute start-3 top-3 z-10 rounded-full bg-black/70 px-2.5 py-1 font-mono text-[10px] font-medium tracking-wider text-white/90 backdrop-blur-md">
+            <span className="absolute start-3 top-3 z-10 rounded-[2px] bg-[#0b0b0d]/85 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#f4f1ea] backdrop-blur-sm">
               {discountPct > 0 ? `-${discountPct}%` : t("NEW", "جديد")}
             </span>
           )}
 
-          {/* Clean Slide-Up Quick-Add Sizes on Hover */}
+          {/* Couture Hover Quick-Add Size Strip */}
           <div className="absolute inset-x-3 bottom-3 z-20 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-            <div className="grid grid-cols-5 gap-1.5 rounded-xl bg-black/80 p-1.5 backdrop-blur-md">
+            <div className="grid grid-cols-5 gap-1 rounded-[2px] bg-[#0b0b0d]/90 p-1.5 backdrop-blur-md">
               {SIZES.map((sz) => {
                 const hasStock = product.variants.some(
                   (v) => v.size === sz && v.stock > 0
@@ -155,11 +164,11 @@ export function TiltProductCard({ product }: { product: Product }) {
                     type="button"
                     disabled={!hasStock}
                     onClick={(e) => handleQuickAdd(e, sz)}
-                    className={`flex h-8 items-center justify-center rounded-lg font-mono text-[11px] font-semibold transition ${
+                    className={`flex h-8 items-center justify-center rounded-[2px] font-mono text-[11px] font-medium transition ${
                       isJustAdded
                         ? "bg-emerald-400 text-black"
                         : hasStock
-                          ? "text-white/90 hover:bg-white hover:text-black"
+                          ? "text-[#f4f1ea] hover:bg-[#f4f1ea] hover:text-[#0b0b0d]"
                           : "cursor-not-allowed text-white/25 line-through"
                     }`}
                   >
@@ -172,11 +181,17 @@ export function TiltProductCard({ product }: { product: Product }) {
         </Link>
       </div>
 
-      {/* Borderless Quiet-Luxury Caption */}
-      <div className="pt-3.5">
+      {/* Editorial Caption Below */}
+      <div className="pt-4">
         <div className="flex items-start justify-between gap-3">
           <Link href={`/product/${product.slug}`} className="flex-1">
-            <h3 className="line-clamp-1 text-sm font-medium tracking-tight text-white/95 transition group-hover:text-white">
+            <h3
+              className={`line-clamp-1 text-[13px] font-medium tracking-[-0.01em] transition ${
+                isIvory
+                  ? "text-[#0b0b0d] group-hover:text-black/65"
+                  : "text-[#f5f5f7] group-hover:text-white/75"
+              }`}
+            >
               {locale === "ar" ? product.name_ar : product.name_en}
             </h3>
           </Link>
@@ -185,20 +200,30 @@ export function TiltProductCard({ product }: { product: Product }) {
               <span
                 key={c.name}
                 title={c.name}
-                className="h-2.5 w-2.5 rounded-full border border-white/25"
+                className={`h-2.5 w-2.5 rounded-full border ${
+                  isIvory ? "border-black/20" : "border-white/25"
+                }`}
                 style={{ backgroundColor: c.hex }}
               />
             ))}
           </div>
         </div>
 
-        <div className="mt-1 flex items-baseline gap-2">
-          <span className="font-mono text-xs font-semibold text-white/85">
+        <div className="mt-1.5 flex items-baseline gap-2.5">
+          <span
+            className={`font-mono text-xs font-semibold ${
+              isIvory ? "text-[#0b0b0d]" : "text-white/90"
+            }`}
+          >
             {formatEGP(effectivePrice, locale)}
           </span>
           {product.sale_price_egp &&
             product.sale_price_egp < product.price_egp && (
-              <span className="font-mono text-[11px] text-white/35 line-through">
+              <span
+                className={`font-mono text-[11px] line-through ${
+                  isIvory ? "text-black/35" : "text-white/35"
+                }`}
+              >
                 {formatEGP(product.price_egp, locale)}
               </span>
             )}

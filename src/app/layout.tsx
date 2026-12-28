@@ -1,31 +1,31 @@
 import type { Metadata } from "next";
-import { Bodoni_Moda, Cairo, Inter, JetBrains_Mono, Syne } from "next/font/google";
+import {
+  Bodoni_Moda,
+  Cairo,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import { Providers } from "@/components/Providers";
 import "./globals.css";
 
 const bodoni = Bodoni_Moda({
   subsets: ["latin"],
-  weight: ["600", "700", "900"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
   variable: "--font-bodoni",
   display: "swap",
 });
 
-const syne = Syne({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-syne",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
   display: "swap",
 });
 
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
-  weight: ["400", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-cairo",
   display: "swap",
 });
@@ -38,24 +38,24 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "SEEN 4 Clothes (@seenfor.eg) — 3D Luxury Egyptian Menswear",
-    template: "%s | SEEN 4 Clothes (@seenfor.eg)",
+    default: "SEEN 4 Clothes (@seenfor.eg) — Cairo Menswear Atelier",
+    template: "%s | SEEN 4 Clothes",
   },
   description:
-    "SEEN 4 clothes — Heavyweight Egyptian cotton streetwear engineered in Cairo. Shop oversized hoodies, tees, parachute cargos, and monochrome sets with nationwide Egypt delivery.",
+    "SEEN 4 clothes — Curated heavyweight menswear & streetwear across 4 Cairo & Giza showrooms. Express delivery in Cairo & Giza.",
   keywords: [
     "SEEN 4 clothes",
     "SEEN Men's Wear",
     "seenfor.eg",
     "Egyptian streetwear",
     "Cairo menswear",
-    "oversized hoodies Egypt",
-    "heavyweight t-shirts Egypt",
+    "Heliopolis menswear",
+    "Sheikh Zayed streetwear",
   ],
   openGraph: {
-    title: "SEEN 4 Clothes (@seenfor.eg) — Luxury Streetwear",
+    title: "SEEN 4 Clothes (@seenfor.eg) — Cairo Menswear Atelier",
     description:
-      "BE SEEN. OWN THE SILHOUETTE. Heavyweight 450 GSM Egyptian cotton engineered in Cairo.",
+      "DRIP IN EVERY FIT. Curated heavyweight streetwear across 4 Cairo & Giza showrooms.",
     type: "website",
     locale: "en_EG",
     siteName: "SEEN 4 Clothes",
@@ -78,10 +78,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bodoni.variable} ${syne.variable} ${inter.variable} ${cairo.variable} ${jetbrainsMono.variable}`}
+      className={`${bodoni.variable} ${jakarta.variable} ${cairo.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-[#050506] text-[#f5f5f7] antialiased selection:bg-white selection:text-black">
+      <body className="min-h-screen bg-[#070708] text-[#f5f5f7] antialiased selection:bg-[#0a0a0c] selection:text-[#f4f1ea]">
         <Providers>{children}</Providers>
       </body>
     </html>

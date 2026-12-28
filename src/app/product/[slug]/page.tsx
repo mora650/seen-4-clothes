@@ -140,7 +140,7 @@ export default function ProductDetailPage() {
             onMouseMove={handleStageMove}
             onMouseLeave={() => setStageTilt({ rx: 0, ry: 0 })}
             style={{ perspective: 1200 }}
-            className="relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-white/10 bg-[#0d0d12]"
+            className="relative aspect-[4/5] w-full overflow-hidden rounded-[2px] border border-white/10 bg-[#0d0d12]"
           >
             <div
               style={{
@@ -223,7 +223,7 @@ export default function ProductDetailPage() {
             <span>{product.fit_type}</span>
           </div>
 
-          <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tight text-white sm:text-4xl">
+          <h1 className="mt-3 font-display text-3xl font-normal tracking-[-0.02em] text-[#f4f1ea] sm:text-5xl">
             {locale === "ar" ? product.name_ar : product.name_en}
           </h1>
 
@@ -340,7 +340,7 @@ export default function ProductDetailPage() {
             type="button"
             disabled={stockCount <= 0}
             onClick={handleAddToBag}
-            className="mt-7 flex w-full items-center justify-center gap-2.5 rounded-full bg-white py-4 text-xs font-black uppercase tracking-[0.2em] text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-7 flex w-full items-center justify-center gap-2.5 rounded-[2px] bg-[#f4f1ea] py-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0b0b0d] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             {addedFeedback ? (
               <>
@@ -392,9 +392,9 @@ export default function ProductDetailPage() {
         <h2 className="mb-8 font-display text-2xl font-extrabold uppercase tracking-tight text-white sm:text-3xl">
           {t("Complete the Fit", "أكمل الإطلالة")}
         </h2>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {relatedProducts.map((p) => (
-            <TiltProductCard key={p.id} product={p} />
+            <TiltProductCard key={p.id} product={p} tone="dark" />
           ))}
         </div>
       </section>

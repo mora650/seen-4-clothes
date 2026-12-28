@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
+import { ArrowUpRight, MessageCircle, Phone } from "lucide-react";
 import { SEEN_BRANCHES } from "@/lib/seed-data";
 import { useLanguage } from "@/context/LanguageContext";
 import { useStore } from "@/context/StoreContext";
@@ -25,24 +25,22 @@ export function ShowroomsSection() {
   return (
     <section
       id="showrooms"
-      className="gsap-reveal border-t border-white/[0.06] bg-[#050506] py-24 sm:py-28"
+      className="gsap-reveal bg-[#f4f1ea] py-24 text-[#0b0b0d] sm:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-12">
-          <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-white/40">
-            {t("CAIRO & GIZA", "القاهرة والجيزة")}
+        <div className="mb-14 border-b border-black/10 pb-8">
+          <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-black/45">
+            {t("CAIRO & GIZA FLAGSHIPS", "فروع القاهرة والجيزة")}
           </p>
-          <h2 className="mt-2 font-display text-3xl font-extrabold uppercase tracking-tight text-white sm:text-5xl">
-            {t("Our", "فروعنا")}{" "}
-            <span className="font-didone font-semibold italic text-chrome">
-              {t("Showrooms", "الأربعة")}
-            </span>
+          <h2 className="mt-2 font-display text-4xl font-normal tracking-[-0.02em] text-[#0b0b0d] sm:text-5xl">
+            {t("Visit Our", "زور فروعنا")}{" "}
+            <span className="italic">{t("Showrooms", "الأربعة")}</span>
           </h2>
         </div>
 
-        <div className="grid items-stretch gap-8 lg:grid-cols-12">
-          {/* Clean Branch List */}
-          <div className="flex flex-col gap-3 lg:col-span-5">
+        <div className="grid items-stretch gap-12 lg:grid-cols-12">
+          {/* Architectural Hairline Branch Directory */}
+          <div className="flex flex-col justify-between divide-y divide-black/10 border-b border-black/10 lg:col-span-5">
             {SEEN_BRANCHES.map((b, idx) => {
               const active = idx === activeIdx;
               return (
@@ -50,24 +48,18 @@ export function ShowroomsSection() {
                   key={b.id}
                   type="button"
                   onClick={() => setActiveIdx(idx)}
-                  className={`flex items-start gap-4 rounded-2xl border p-5 text-start transition-all duration-300 ${
-                    active
-                      ? "border-white/25 bg-white/[0.06]"
-                      : "border-white/[0.06] bg-transparent hover:border-white/15 hover:bg-white/[0.02]"
+                  className={`group flex items-start gap-5 py-6 text-start transition-colors ${
+                    active ? "opacity-100" : "opacity-50 hover:opacity-85"
                   }`}
                 >
-                  <span
-                    className={`mt-0.5 font-mono text-xs ${
-                      active ? "font-bold text-white" : "text-white/35"
-                    }`}
-                  >
+                  <span className="mt-1 font-mono text-xs font-semibold text-[#0b0b0d]">
                     0{idx + 1}
                   </span>
                   <div className="flex-1">
-                    <p className="text-sm font-semibold text-white">
+                    <p className="font-display text-xl font-normal text-[#0b0b0d]">
                       {locale === "ar" ? b.name_ar : b.name_en}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-white/50">
+                    <p className="mt-1.5 text-xs leading-relaxed text-black/60">
                       {locale === "ar" ? b.address_ar : b.address_en}
                     </p>
                   </div>
@@ -76,7 +68,7 @@ export function ShowroomsSection() {
             })}
           </div>
 
-          {/* Active Showroom Card */}
+          {/* Sharp Editorial Showroom Feature Frame */}
           <div className="lg:col-span-7">
             <AnimatePresence mode="wait">
               <motion.div
@@ -84,52 +76,54 @@ export function ShowroomsSection() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.25 }}
-                className="relative flex h-full min-h-[360px] flex-col justify-end overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0c0c11] p-7 sm:p-10"
+                transition={{ duration: 0.3 }}
+                className="relative flex h-full min-h-[420px] flex-col justify-end overflow-hidden rounded-[2px] bg-[#0b0b0d] p-8 text-[#f4f1ea] sm:p-10"
               >
                 <Image
                   src={BRANCH_IMAGES[activeIdx] || BRANCH_IMAGES[0]}
                   alt={branch.name_en}
                   fill
                   sizes="(max-width: 1024px) 100vw, 58vw"
-                  className="object-cover opacity-30"
+                  className="object-cover opacity-45"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050506] via-[#050506]/70 to-transparent" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070708] via-[#070708]/60 to-transparent" />
 
                 <div className="relative z-10">
-                  <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-white/55">
-                    <MapPin className="h-3.5 w-3.5" />
-                    {t("OPEN DAILY 12 PM – 12 AM", "يومياً 12 ظهراً – 12 منتصف الليل")}
+                  <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#f4f1ea]/65">
+                    {t(
+                      "OPEN DAILY · 12:00 PM – 12:00 AM",
+                      "مفتوح يومياً · 12 ظهراً – 12 منتصف الليل"
+                    )}
                   </p>
-                  <h3 className="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+                  <h3 className="mt-2 font-display text-3xl font-normal text-[#f4f1ea]">
                     {locale === "ar" ? branch.name_ar : branch.name_en}
                   </h3>
-                  <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/70">
+                  <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#f4f1ea]/75">
                     {locale === "ar" ? branch.address_ar : branch.address_en}
                   </p>
 
-                  <div className="mt-7 flex flex-wrap gap-3">
+                  <div className="mt-8 flex flex-wrap gap-3">
                     <a
                       href={branch.maps_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-bold uppercase tracking-widest text-black transition hover:bg-white/90"
+                      className="inline-flex items-center gap-2 rounded-[2px] bg-[#f4f1ea] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0b0b0d] transition hover:bg-white"
                     >
-                      <Navigation className="h-3.5 w-3.5" />
-                      {t("Directions", "الاتجاهات")}
+                      <span>{t("Directions", "الاتجاهات")}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                     <a
                       href={`https://wa.me/${settings.whatsapp_number.replace(/\D/g, "")}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-xs font-medium uppercase tracking-widest text-white transition hover:border-white hover:bg-white/10"
+                      className="inline-flex items-center gap-2 rounded-[2px] border border-[#f4f1ea]/30 px-5 py-3 text-[11px] font-medium uppercase tracking-[0.2em] text-[#f4f1ea] transition hover:border-[#f4f1ea]"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
                       {t("WhatsApp", "واتساب")}
                     </a>
                     <a
                       href="tel:01113620712"
-                      className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-3 font-mono text-xs text-white/75 transition hover:border-white/30 hover:text-white"
+                      className="inline-flex items-center gap-2 rounded-[2px] border border-[#f4f1ea]/15 px-4 py-3 font-mono text-xs text-[#f4f1ea]/80 transition hover:border-[#f4f1ea]/40 hover:text-white"
                     >
                       <Phone className="h-3.5 w-3.5" />
                       01113620712
