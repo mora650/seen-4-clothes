@@ -52,10 +52,7 @@ export function buildWhatsAppOrderUrl(
         ? "InstaPay"
         : "Vodafone Cash";
 
-  const message =
-    locale === "ar"
-      ? `أهلاً SEEN Men's Wear (@seenfor.eg) 🖤\nتأكيد طلب رقم: ${order.order_code}\nالاسم: ${order.customer_name}\nالموبايل: ${order.customer_phone}\nالمحافظة: ${order.governorate_name} - ${order.city_area}\nالعنوان: ${order.street_address}\nالدفع: ${paymentLabel}\n\nالمنتجات:\n${itemsText}\n\nالإجمالي: ${formatEGP(order.total_egp, "ar")}`
-      : `Hello SEEN Men's Wear (@seenfor.eg) 🖤\nOrder Confirmation: ${order.order_code}\nName: ${order.customer_name}\nPhone: ${order.customer_phone}\nLocation: ${order.governorate_name} - ${order.city_area}\nAddress: ${order.street_address}\nPayment: ${paymentLabel}\n\nItems:\n${itemsText}\n\nTotal: ${formatEGP(order.total_egp, "en")}`;
+  const message = `Hello SEEN 4 clothes (@seenfor.eg)\nOrder Confirmation: ${order.order_code}\nName: ${order.customer_name}\nPhone: ${order.customer_phone}\nLocation: ${order.governorate_name} - ${order.city_area}\nAddress: ${order.street_address}\nPayment: ${paymentLabel}\n\nItems:\n${itemsText}\n\nTotal: ${formatEGP(order.total_egp, "en")}`;
 
   return `https://wa.me/${cleanBrand}?text=${encodeURIComponent(message)}`;
 }
@@ -63,6 +60,6 @@ export function buildWhatsAppOrderUrl(
 export function buildCustomerFollowUpWhatsApp(order: Order): string {
   const normalized = normalizeEgyptianPhone(order.customer_phone);
   const intlPhone = normalized.startsWith("0") ? `2${normalized}` : normalized;
-  const message = `أهلاً أ/ ${order.customer_name} 🖤\nبنتواصل معاك من براند SEEN Men's Wear (@seenfor.eg) بخصوص طلبك رقم ${order.order_code}.\nحالة الطلب الحالية: ${order.status.toUpperCase()}\nالإجمالي: ${formatEGP(order.total_egp, "ar")}`;
+  const message = `Hello ${order.customer_name},\nThis is SEEN 4 clothes (@seenfor.eg) regarding your order ${order.order_code}.\nCurrent Status: ${order.status.toUpperCase()}\nTotal: ${formatEGP(order.total_egp, "en")}`;
   return `https://wa.me/${intlPhone}?text=${encodeURIComponent(message)}`;
 }

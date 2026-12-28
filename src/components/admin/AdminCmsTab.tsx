@@ -114,9 +114,9 @@ export function AdminCmsTab() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block font-mono text-[10px] uppercase text-white/55">
-              Top Announcement Bar (EN)
+          <div className="sm:col-span-2">
+            <label className="mb-1 block font-mono text-xs uppercase text-white/60">
+              Top Announcement Bar
             </label>
             <input
               type="text"
@@ -125,31 +125,15 @@ export function AdminCmsTab() {
                 setDraftSettings({
                   ...draftSettings,
                   announcement_en: e.target.value,
-                })
-              }
-              className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-xs text-white"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block font-mono text-[10px] uppercase text-white/55">
-              Top Announcement Bar (AR)
-            </label>
-            <input
-              type="text"
-              dir="rtl"
-              value={draftSettings.announcement_ar}
-              onChange={(e) =>
-                setDraftSettings({
-                  ...draftSettings,
                   announcement_ar: e.target.value,
                 })
               }
-              className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-xs text-white"
+              className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-sm text-white"
             />
           </div>
           <div>
-            <label className="mb-1 block font-mono text-[10px] uppercase text-white/55">
-              Hero Headline (EN)
+            <label className="mb-1 block font-mono text-xs uppercase text-white/60">
+              Hero Headline
             </label>
             <input
               type="text"
@@ -158,26 +142,10 @@ export function AdminCmsTab() {
                 setDraftSettings({
                   ...draftSettings,
                   hero_headline_en: e.target.value,
-                })
-              }
-              className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-xs text-white"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block font-mono text-[10px] uppercase text-white/55">
-              Hero Headline (AR)
-            </label>
-            <input
-              type="text"
-              dir="rtl"
-              value={draftSettings.hero_headline_ar}
-              onChange={(e) =>
-                setDraftSettings({
-                  ...draftSettings,
                   hero_headline_ar: e.target.value,
                 })
               }
-              className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-xs text-white"
+              className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-sm text-white"
             />
           </div>
           <div>
@@ -359,20 +327,12 @@ export function AdminCmsTab() {
               type="text"
               value={newCatEn}
               onChange={(e) => setNewCatEn(e.target.value)}
-              placeholder="Name (EN)"
-              className="flex-1 rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-xs text-white"
-            />
-            <input
-              type="text"
-              dir="rtl"
-              value={newCatAr}
-              onChange={(e) => setNewCatAr(e.target.value)}
-              placeholder="الاسم بالعربي"
-              className="flex-1 rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-xs text-white"
+              placeholder="Category Name"
+              className="flex-1 rounded-xl border border-white/10 bg-black/50 px-3.5 py-2 text-sm text-white"
             />
             <button
               type="submit"
-              className="rounded-xl bg-white px-4 text-xs font-bold text-black"
+              className="rounded-xl bg-white px-5 text-xs font-bold uppercase text-black"
             >
               Add
             </button>
@@ -382,12 +342,9 @@ export function AdminCmsTab() {
             {categories.map((cat) => (
               <div
                 key={cat.id}
-                className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-xs"
+                className="flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 text-sm"
               >
-                <span className="text-white">
-                  {cat.name_en}{" "}
-                  <span className="text-white/45">({cat.name_ar})</span>
-                </span>
+                <span className="text-white">{cat.name_en}</span>
                 <button
                   type="button"
                   onClick={() => deleteCategory(cat.id)}

@@ -13,9 +13,9 @@ interface BrandLogoProps {
 }
 
 const SIZE_MAP = {
-  sm: { width: 82, height: 41, imgClass: "h-7 w-auto" },
-  md: { width: 108, height: 54, imgClass: "h-9 w-auto" },
-  lg: { width: 156, height: 78, imgClass: "h-12 w-auto sm:h-14" },
+  sm: { width: 92, height: 46, imgClass: "h-8 w-auto" },
+  md: { width: 126, height: 63, imgClass: "h-10 sm:h-11 w-auto" },
+  lg: { width: 164, height: 82, imgClass: "h-13 sm:h-14 w-auto" },
 };
 
 export function BrandLogo({

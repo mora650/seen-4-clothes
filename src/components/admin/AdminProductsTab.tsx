@@ -66,7 +66,12 @@ export function AdminProductsTab() {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/(^-|-$)/g, "");
-    await saveProduct({ ...editing, slug });
+    await saveProduct({
+      ...editing,
+      slug,
+      name_ar: editing.name_en,
+      description_ar: editing.description_en,
+    });
     setEditing(null);
   };
 
@@ -284,37 +289,26 @@ export function AdminProductsTab() {
 
               {/* Core Fields */}
               <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase text-white/60">
-                    Product Name (English) *
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block font-mono text-xs uppercase text-white/60">
+                    Product Name *
                   </label>
                   <input
                     type="text"
                     required
                     value={editing.name_en}
                     onChange={(e) =>
-                      setEditing({ ...editing, name_en: e.target.value })
+                      setEditing({
+                        ...editing,
+                        name_en: e.target.value,
+                        name_ar: e.target.value,
+                      })
                     }
-                    className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-xs text-white"
+                    className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-sm text-white"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase text-white/60">
-                    Product Name (Arabic) *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    dir="rtl"
-                    value={editing.name_ar}
-                    onChange={(e) =>
-                      setEditing({ ...editing, name_ar: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-xs text-white"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase text-white/60">
+                  <label className="mb-1 block font-mono text-xs uppercase text-white/60">
                     Category
                   </label>
                   <select
@@ -322,18 +316,18 @@ export function AdminProductsTab() {
                     onChange={(e) =>
                       setEditing({ ...editing, category_id: e.target.value })
                     }
-                    className="w-full rounded-xl border border-white/10 bg-[#0d0d14] px-3.5 py-2.5 text-xs text-white"
+                    className="w-full rounded-xl border border-white/10 bg-[#0d0d14] px-3.5 py-2.5 text-sm text-white"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.name_en} ({c.name_ar})
+                        {c.name_en}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1 block font-mono text-[10px] uppercase text-white/60">
+                    <label className="mb-1 block font-mono text-xs uppercase text-white/60">
                       Regular Price (EGP) *
                     </label>
                     <input
@@ -347,11 +341,11 @@ export function AdminProductsTab() {
                           price_egp: Number(e.target.value),
                         })
                       }
-                      className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 font-mono text-xs text-white"
+                      className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 font-mono text-sm text-white"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block font-mono text-[10px] uppercase text-white/60">
+                    <label className="mb-1 block font-mono text-xs uppercase text-white/60">
                       Sale Price (Optional)
                     </label>
                     <input
@@ -366,35 +360,25 @@ export function AdminProductsTab() {
                             : null,
                         })
                       }
-                      className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 font-mono text-xs text-white"
+                      className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 font-mono text-sm text-white"
                     />
                   </div>
                 </div>
-                <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase text-white/60">
-                    Description (EN)
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block font-mono text-xs uppercase text-white/60">
+                    Description
                   </label>
                   <textarea
                     rows={3}
                     value={editing.description_en}
                     onChange={(e) =>
-                      setEditing({ ...editing, description_en: e.target.value })
+                      setEditing({
+                        ...editing,
+                        description_en: e.target.value,
+                        description_ar: e.target.value,
+                      })
                     }
-                    className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2 text-xs text-white"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase text-white/60">
-                    Description (AR)
-                  </label>
-                  <textarea
-                    rows={3}
-                    dir="rtl"
-                    value={editing.description_ar}
-                    onChange={(e) =>
-                      setEditing({ ...editing, description_ar: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2 text-xs text-white"
+                    className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-sm text-white"
                   />
                 </div>
               </div>

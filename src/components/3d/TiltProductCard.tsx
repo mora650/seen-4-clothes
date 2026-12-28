@@ -145,8 +145,8 @@ export function TiltProductCard({
 
           {/* Single Understated Architectural Tag */}
           {(discountPct > 0 || product.is_new_drop) && (
-            <span className="absolute start-3 top-3 z-10 rounded-[2px] border border-white/15 bg-black/80 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-white backdrop-blur-sm">
-              {discountPct > 0 ? `-${discountPct}%` : t("NEW", "جديد")}
+            <span className="absolute start-3 top-3 z-10 rounded-[2px] border border-white/15 bg-black/80 px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-sm">
+              {discountPct > 0 ? `-${discountPct}%` : "NEW"}
             </span>
           )}
 
@@ -164,7 +164,7 @@ export function TiltProductCard({
                     type="button"
                     disabled={!hasStock}
                     onClick={(e) => handleQuickAdd(e, sz)}
-                    className={`flex h-8 items-center justify-center rounded-[2px] font-mono text-[11px] font-medium transition ${
+                    className={`flex h-9 items-center justify-center rounded-[2px] font-mono text-xs font-semibold transition ${
                       isJustAdded
                         ? "bg-emerald-400 text-black"
                         : hasStock
@@ -186,22 +186,22 @@ export function TiltProductCard({
         <div className="flex items-start justify-between gap-3">
           <Link href={`/product/${product.slug}`} className="flex-1">
             <h3
-              className={`line-clamp-1 text-[13px] font-medium tracking-[-0.01em] transition ${
+              className={`line-clamp-1 text-[15px] font-medium leading-snug tracking-[-0.01em] transition sm:text-base ${
                 isIvory
                   ? "text-[#0b0b0d] group-hover:text-black/65"
-                  : "text-[#f5f5f7] group-hover:text-white/75"
+                  : "text-white group-hover:text-white/80"
               }`}
             >
-              {locale === "ar" ? product.name_ar : product.name_en}
+              {product.name_en}
             </h3>
           </Link>
-          <div className="flex shrink-0 items-center gap-1 pt-1">
+          <div className="flex shrink-0 items-center gap-1.5 pt-1.5">
             {uniqueColors.slice(0, 3).map((c) => (
               <span
                 key={c.name}
                 title={c.name}
-                className={`h-2.5 w-2.5 rounded-full border ${
-                  isIvory ? "border-black/20" : "border-white/25"
+                className={`h-3 w-3 rounded-full border ${
+                  isIvory ? "border-black/20" : "border-white/30"
                 }`}
                 style={{ backgroundColor: c.hex }}
               />
@@ -211,20 +211,20 @@ export function TiltProductCard({
 
         <div className="mt-1.5 flex items-baseline gap-2.5">
           <span
-            className={`font-mono text-xs font-semibold ${
+            className={`font-mono text-sm font-semibold sm:text-[15px] ${
               isIvory ? "text-[#0b0b0d]" : "text-white/90"
             }`}
           >
-            {formatEGP(effectivePrice, locale)}
+            {formatEGP(effectivePrice, "en")}
           </span>
           {product.sale_price_egp &&
             product.sale_price_egp < product.price_egp && (
               <span
-                className={`font-mono text-[11px] line-through ${
-                  isIvory ? "text-black/35" : "text-white/35"
+                className={`font-mono text-xs line-through sm:text-sm ${
+                  isIvory ? "text-black/35" : "text-white/40"
                 }`}
               >
-                {formatEGP(product.price_egp, locale)}
+                {formatEGP(product.price_egp, "en")}
               </span>
             )}
         </div>

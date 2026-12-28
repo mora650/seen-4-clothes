@@ -223,24 +223,24 @@ export default function ProductDetailPage() {
             <span>{product.fit_type}</span>
           </div>
 
-          <h1 className="mt-3 font-display text-3xl font-normal tracking-[-0.02em] text-white sm:text-5xl">
-            {locale === "ar" ? product.name_ar : product.name_en}
+          <h1 className="mt-3 font-display text-3xl font-normal leading-[1.1] tracking-[-0.02em] text-white sm:text-5xl">
+            {product.name_en}
           </h1>
 
           <div className="mt-4 flex items-baseline gap-3">
-            <span className="font-mono text-2xl font-bold text-white">
-              {formatEGP(effectivePrice, locale)}
+            <span className="font-mono text-2xl font-bold text-white sm:text-3xl">
+              {formatEGP(effectivePrice, "en")}
             </span>
             {product.sale_price_egp &&
               product.sale_price_egp < product.price_egp && (
                 <span className="font-mono text-base text-white/40 line-through">
-                  {formatEGP(product.price_egp, locale)}
+                  {formatEGP(product.price_egp, "en")}
                 </span>
               )}
           </div>
 
-          <p className="mt-5 text-sm leading-relaxed text-white/70">
-            {locale === "ar" ? product.description_ar : product.description_en}
+          <p className="mt-5 text-base leading-relaxed text-white/75">
+            {product.description_en}
           </p>
 
           {/* Color Swatches */}
@@ -340,7 +340,7 @@ export default function ProductDetailPage() {
             type="button"
             disabled={stockCount <= 0}
             onClick={handleAddToBag}
-            className="mt-7 flex w-full items-center justify-center gap-2.5 rounded-[2px] bg-white py-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-7 flex w-full items-center justify-center gap-2.5 rounded-[2px] bg-white py-4 text-xs font-semibold uppercase tracking-[0.2em] text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-40 sm:text-[13px]"
           >
             {addedFeedback ? (
               <>

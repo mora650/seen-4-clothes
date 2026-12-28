@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect } from "react";
 import type { Locale } from "@/types/store";
 
 interface LanguageContextValue {
@@ -8,7 +8,7 @@ interface LanguageContextValue {
   isRTL: boolean;
   setLocale: (locale: Locale) => void;
   toggleLocale: () => void;
-  t: (en: string, ar: string) => string;
+  t: (en: string, _ar?: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextValue | undefined>(
@@ -16,29 +16,28 @@ const LanguageContext = createContext<LanguageContextValue | undefined>(
 );
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("en");
-
   useEffect(() => {
-    const saved = window.localStorage.getItem("seen_locale") as Locale | null;
-    if (saved === "ar" || saved === "en") {
-      setLocaleState(saved);
+    document.documentElement.lang = "en";
+    document.documentElement.dir = "ltr";
+    try {
+      window.localStorage.removeItem("seen_locale");
+    } catch {
+      // ignore
     }
   }, []);
 
-  useEffect(() => {
-    document.documentElement.lang = locale;
-    document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
-    window.localStorage.setItem("seen_locale", locale);
-  }, [locale]);
-
-  const setLocale = (next: Locale) => setLocaleState(next);
-  const toggleLocale = () =>
-    setLocaleState((prev) => (prev === "en" ? "ar" : "en"));
-  const t = (en: string, ar: string) => (locale === "ar" ? ar : en);
+  const noop = () => {};
+  const t = (en: string) => en;
 
   return (
     <LanguageContext.Provider
-      value={{ locale, isRTL: locale === "ar", setLocale, toggleLocale, t }}
+      value={{
+        locale: "en",
+        isRTL: false,
+        setLocale: noop,
+        toggleLocale: noop,
+        t,
+      }}
     >
       {children}
     </LanguageContext.Provider>

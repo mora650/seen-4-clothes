@@ -29,14 +29,11 @@ export function ShowroomsSection() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-14 border-b border-white/[0.08] pb-8">
-          <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-white/40">
-            {t("CAIRO & GIZA FLAGSHIPS", "فروع القاهرة والجيزة")}
+          <p className="font-mono text-xs uppercase tracking-[0.22em] text-white/50">
+            CAIRO &amp; GIZA FLAGSHIPS
           </p>
-          <h2 className="mt-2 font-display text-4xl font-normal tracking-[-0.02em] text-white sm:text-5xl">
-            {t("Visit Our", "زور فروعنا")}{" "}
-            <span className="italic text-chrome">
-              {t("Showrooms", "الأربعة")}
-            </span>
+          <h2 className="mt-2 font-display text-4xl font-normal leading-[1.12] tracking-[-0.02em] text-white sm:text-5xl">
+            Visit Our <span className="italic text-chrome">Showrooms</span>
           </h2>
         </div>
 
@@ -51,18 +48,18 @@ export function ShowroomsSection() {
                   type="button"
                   onClick={() => setActiveIdx(idx)}
                   className={`group flex items-start gap-5 py-6 text-start transition-opacity ${
-                    active ? "opacity-100" : "opacity-45 hover:opacity-85"
+                    active ? "opacity-100" : "opacity-50 hover:opacity-85"
                   }`}
                 >
-                  <span className="mt-1 font-mono text-xs font-semibold text-white">
+                  <span className="mt-1 font-mono text-sm font-semibold text-white">
                     0{idx + 1}
                   </span>
                   <div className="flex-1">
-                    <p className="font-display text-xl font-normal text-white">
-                      {locale === "ar" ? b.name_ar : b.name_en}
+                    <p className="font-display text-xl font-normal text-white sm:text-2xl">
+                      {b.name_en}
                     </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-white/55">
-                      {locale === "ar" ? b.address_ar : b.address_en}
+                    <p className="mt-1.5 text-sm leading-relaxed text-white/65">
+                      {b.address_en}
                     </p>
                   </div>
                 </button>
@@ -91,17 +88,14 @@ export function ShowroomsSection() {
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/65 to-transparent" />
 
                 <div className="relative z-10">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-white/60">
-                    {t(
-                      "OPEN DAILY · 12:00 PM – 12:00 AM",
-                      "مفتوح يومياً · 12 ظهراً – 12 منتصف الليل"
-                    )}
+                  <p className="font-mono text-xs uppercase tracking-[0.22em] text-white/70">
+                    OPEN DAILY · 12:00 PM – 12:00 AM
                   </p>
-                  <h3 className="mt-2 font-display text-3xl font-normal text-white">
-                    {locale === "ar" ? branch.name_ar : branch.name_en}
+                  <h3 className="mt-2 font-display text-3xl font-normal text-white sm:text-4xl">
+                    {branch.name_en}
                   </h3>
-                  <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/70">
-                    {locale === "ar" ? branch.address_ar : branch.address_en}
+                  <p className="mt-3 max-w-lg text-base leading-relaxed text-white/75">
+                    {branch.address_en}
                   </p>
 
                   <div className="mt-8 flex flex-wrap gap-3">
@@ -109,25 +103,25 @@ export function ShowroomsSection() {
                       href={branch.maps_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-[2px] bg-white px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-black transition hover:bg-white/90"
+                      className="inline-flex items-center gap-2 rounded-[2px] bg-white px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-black transition hover:bg-white/90 sm:text-[13px]"
                     >
-                      <span>{t("Directions", "الاتجاهات")}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
+                      <span>Directions</span>
+                      <ArrowUpRight className="h-4 w-4" />
                     </a>
                     <a
                       href={`https://wa.me/${settings.whatsapp_number.replace(/\D/g, "")}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-[2px] border border-white/25 px-5 py-3 text-[11px] font-medium uppercase tracking-[0.2em] text-white transition hover:border-white"
+                      className="inline-flex items-center gap-2 rounded-[2px] border border-white/25 px-6 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-white transition hover:border-white sm:text-[13px]"
                     >
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      {t("WhatsApp", "واتساب")}
+                      <MessageCircle className="h-4 w-4" />
+                      WhatsApp
                     </a>
                     <a
                       href="tel:01113620712"
-                      className="inline-flex items-center gap-2 rounded-[2px] border border-white/15 px-4 py-3 font-mono text-xs text-white/75 transition hover:border-white/40 hover:text-white"
+                      className="inline-flex items-center gap-2 rounded-[2px] border border-white/15 px-5 py-3.5 font-mono text-xs text-white/80 transition hover:border-white/40 hover:text-white sm:text-[13px]"
                     >
-                      <Phone className="h-3.5 w-3.5" />
+                      <Phone className="h-4 w-4" />
                       01113620712
                     </a>
                   </div>

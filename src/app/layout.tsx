@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import {
   Bodoni_Moda,
-  Cairo,
   JetBrains_Mono,
   Plus_Jakarta_Sans,
 } from "next/font/google";
@@ -20,13 +19,6 @@ const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-jakarta",
-  display: "swap",
-});
-
-const cairo = Cairo({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-cairo",
   display: "swap",
 });
 
@@ -78,7 +70,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bodoni.variable} ${jakarta.variable} ${cairo.variable} ${jetbrainsMono.variable}`}
+      dir="ltr"
+      className={`${bodoni.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-[#050507] text-white antialiased selection:bg-white selection:text-black">

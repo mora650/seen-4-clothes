@@ -118,51 +118,40 @@ export default function HomePage() {
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className="max-w-xl"
           >
-            <p className="mb-6 font-mono text-[10px] uppercase tracking-[0.3em] text-white/50">
-              {t("CAIRO ATELIER · AUTUMN / WINTER", "أتليه القاهرة · خريف وشتاء")}
+            <p className="mb-5 font-mono text-xs uppercase tracking-[0.24em] text-white/60 sm:text-[13px]">
+              CAIRO ATELIER · AUTUMN / WINTER
             </p>
 
-            <h1 className="font-display text-6xl font-normal leading-[0.94] tracking-[-0.02em] text-white sm:text-7xl lg:text-[5.75rem]">
-              {locale === "ar" ? (
-                <span className="text-chrome font-bold">
-                  {settings.hero_headline_ar}
-                </span>
-              ) : (
-                <>
-                  <span className="block">Drip in</span>
-                  <span className="block italic text-chrome">Every Fit.</span>
-                </>
-              )}
+            <h1 className="font-display text-5xl font-normal leading-[1.08] tracking-[-0.02em] text-white sm:text-6xl lg:text-[4.85rem]">
+              <span className="block">Drip in</span>
+              <span className="block italic text-chrome">Every Fit.</span>
             </h1>
 
-            <p className="mt-7 max-w-md text-sm leading-relaxed text-white/55 sm:text-[15px]">
-              {t(
-                "Heavyweight architectural streetwear curated across our 4 Cairo & Giza flagships.",
-                "تشكيلة ستريت وير رجالي فاخرة بقطن ثقيل عبر فروعنا الأربعة في القاهرة والجيزة."
-              )}
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-white/70 sm:text-lg">
+              Heavyweight architectural streetwear curated across our 4 Cairo &amp; Giza flagships.
             </p>
 
             <div className="mt-10 flex flex-wrap items-center gap-4">
               <Link
                 href="/shop"
-                className="inline-flex items-center gap-2.5 rounded-[2px] bg-white px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-black transition hover:bg-white/90"
+                className="inline-flex items-center gap-2.5 rounded-[2px] bg-white px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-black transition hover:bg-white/90 sm:text-[13px]"
               >
-                <span>{t("Shop Collection", "تسوّق التشكيلة")}</span>
+                <span>Shop Collection</span>
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
 
               <a
                 href="#showrooms"
-                className="inline-flex items-center gap-2 rounded-[2px] border border-white/25 px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.22em] text-white transition hover:border-white hover:bg-white/[0.05]"
+                className="inline-flex items-center gap-2 rounded-[2px] border border-white/25 px-8 py-4 text-xs font-medium uppercase tracking-[0.18em] text-white transition hover:border-white hover:bg-white/[0.05] sm:text-[13px]"
               >
-                <span>{t("4 Showrooms", "الفروع الأربعة")}</span>
+                <span>4 Showrooms</span>
               </a>
             </div>
           </motion.div>
         </div>
 
         <div className="relative z-10 border-t border-white/[0.07]">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 font-mono text-[10px] uppercase tracking-[0.24em] text-white/40 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 font-mono text-xs uppercase tracking-[0.2em] text-white/55 sm:px-6 lg:px-8">
             <span>01 HELIOPOLIS</span>
             <span>02 MOHANDESSIN</span>
             <span>03 SHUBRA</span>
@@ -176,14 +165,11 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-14 flex flex-col justify-between gap-8 border-b border-white/[0.08] pb-8 md:flex-row md:items-end">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-white/40">
-                {t("NEW SEASON CURATION", "تشكيلة الموسم الجديد")}
+              <p className="font-mono text-xs uppercase tracking-[0.22em] text-white/50">
+                NEW SEASON CURATION
               </p>
-              <h2 className="mt-2 font-display text-4xl font-normal tracking-[-0.02em] text-white sm:text-5xl">
-                {t("Latest", "أحدث")}{" "}
-                <span className="italic text-chrome">
-                  {t("Arrivals", "الإصدارات")}
-                </span>
+              <h2 className="mt-2 font-display text-4xl font-normal leading-[1.12] tracking-[-0.02em] text-white sm:text-5xl">
+                Latest <span className="italic text-chrome">Arrivals</span>
               </h2>
             </div>
 
@@ -192,13 +178,13 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setActiveCategoryTab("all")}
-                className={`border-b pb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
+                className={`border-b-2 pb-2 text-[13px] font-medium uppercase tracking-[0.14em] transition sm:text-sm ${
                   activeCategoryTab === "all"
                     ? "border-white text-white"
-                    : "border-transparent text-white/45 hover:text-white"
+                    : "border-transparent text-white/55 hover:text-white"
                 }`}
               >
-                {t("All", "الكل")}
+                All
               </button>
               {categories
                 .filter((c) => c.is_active)
@@ -207,13 +193,13 @@ export default function HomePage() {
                     key={cat.id}
                     type="button"
                     onClick={() => setActiveCategoryTab(cat.id)}
-                    className={`border-b pb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
+                    className={`border-b-2 pb-2 text-[13px] font-medium uppercase tracking-[0.14em] transition sm:text-sm ${
                       activeCategoryTab === cat.id
                         ? "border-white text-white"
-                        : "border-transparent text-white/45 hover:text-white"
+                        : "border-transparent text-white/55 hover:text-white"
                     }`}
                   >
-                    {locale === "ar" ? cat.name_ar : cat.name_en}
+                    {cat.name_en}
                   </button>
                 ))}
             </div>
@@ -228,9 +214,9 @@ export default function HomePage() {
           <div className="mt-16 text-center">
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2.5 rounded-[2px] border border-white/25 px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-white transition hover:border-white hover:bg-white hover:text-black"
+              className="inline-flex items-center gap-2.5 rounded-[2px] border border-white/25 px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:border-white hover:bg-white hover:text-black sm:text-[13px]"
             >
-              <span>{t("View Full Collection", "عرض كل المنتجات")}</span>
+              <span>View Full Collection</span>
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
@@ -245,16 +231,15 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-14 flex flex-col justify-between gap-6 border-b border-white/[0.08] pb-8 md:flex-row md:items-end">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-white/40">
-                {t("EDITORIAL ARCHIVE", "إطلالات مختارة")}
+              <p className="font-mono text-xs uppercase tracking-[0.22em] text-white/50">
+                EDITORIAL ARCHIVE
               </p>
-              <h2 className="mt-2 font-display text-4xl font-normal tracking-[-0.02em] text-white sm:text-5xl">
-                {t("Shop the", "تسوّق")}{" "}
-                <span className="italic text-chrome">Lookbook</span>
+              <h2 className="mt-2 font-display text-4xl font-normal leading-[1.12] tracking-[-0.02em] text-white sm:text-5xl">
+                Shop the <span className="italic text-chrome">Lookbook</span>
               </h2>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-5">
               {INITIAL_LOOKBOOK.map((slide, idx) => (
                 <button
                   key={slide.id}
@@ -263,10 +248,10 @@ export default function HomePage() {
                     setActiveSlideIdx(idx);
                     setActiveHotspotId(slide.hotspots[0]?.id ?? null);
                   }}
-                  className={`border-b pb-1 font-mono text-xs tracking-widest transition ${
+                  className={`border-b-2 pb-1 font-mono text-sm tracking-widest transition ${
                     activeSlideIdx === idx
                       ? "border-white text-white"
-                      : "border-transparent text-white/35 hover:text-white/75"
+                      : "border-transparent text-white/40 hover:text-white/80"
                   }`}
                 >
                   0{idx + 1}
@@ -355,28 +340,24 @@ export default function HomePage() {
                       )}
                     </div>
 
-                    <h3 className="font-display text-2xl font-normal text-white">
-                      {locale === "ar"
-                        ? hotspotProduct.name_ar
-                        : hotspotProduct.name_en}
+                    <h3 className="font-display text-2xl font-normal text-white sm:text-3xl">
+                      {hotspotProduct.name_en}
                     </h3>
-                    <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-white/55">
-                      {locale === "ar"
-                        ? hotspotProduct.description_ar
-                        : hotspotProduct.description_en}
+                    <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-white/65 sm:text-[15px]">
+                      {hotspotProduct.description_en}
                     </p>
 
                     <div className="mt-5 flex items-baseline gap-3">
-                      <span className="font-mono text-base font-semibold text-white">
+                      <span className="font-mono text-lg font-semibold text-white sm:text-xl">
                         {formatEGP(
                           hotspotProduct.sale_price_egp ??
                             hotspotProduct.price_egp,
-                          locale
+                          "en"
                         )}
                       </span>
                       {hotspotProduct.sale_price_egp && (
-                        <span className="font-mono text-xs text-white/35 line-through">
-                          {formatEGP(hotspotProduct.price_egp, locale)}
+                        <span className="font-mono text-sm text-white/40 line-through">
+                          {formatEGP(hotspotProduct.price_egp, "en")}
                         </span>
                       )}
                     </div>
@@ -385,16 +366,16 @@ export default function HomePage() {
                       <button
                         type="button"
                         onClick={() => handleQuickAddProduct(hotspotProduct)}
-                        className="flex flex-1 items-center justify-center gap-2 rounded-[2px] bg-white py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-black transition hover:bg-white/90"
+                        className="flex flex-1 items-center justify-center gap-2 rounded-[2px] bg-white py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-black transition hover:bg-white/90 sm:text-[13px]"
                       >
-                        <ShoppingBag className="h-3.5 w-3.5" />
-                        {t("Add to Bag", "أضف للحقيبة")}
+                        <ShoppingBag className="h-4 w-4" />
+                        Add to Bag
                       </button>
                       <Link
                         href={`/product/${hotspotProduct.slug}`}
-                        className="flex items-center justify-center rounded-[2px] border border-white/20 px-5 py-3.5 text-[11px] font-medium uppercase tracking-[0.2em] text-white transition hover:border-white"
+                        className="flex items-center justify-center rounded-[2px] border border-white/25 px-6 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-white transition hover:border-white sm:text-[13px]"
                       >
-                        {t("View", "التفاصيل")}
+                        View
                       </Link>
                     </div>
                   </motion.div>

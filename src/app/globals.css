@@ -9,8 +9,8 @@
   --color-chrome: #dce1ec;
   --color-muted: #8e94a2;
   --font-didone: var(--font-bodoni), Georgia, serif;
-  --font-display: var(--font-bodoni), var(--font-cairo), Georgia, serif;
-  --font-sans: var(--font-jakarta), var(--font-cairo), sans-serif;
+  --font-display: var(--font-bodoni), Georgia, serif;
+  --font-sans: var(--font-jakarta), sans-serif;
   --font-mono: var(--font-jetbrains-mono), monospace;
 }
 
@@ -39,8 +39,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Pure Cool Liquid-Platinum Chrome Text */
+/* Pure Cool Liquid-Platinum Chrome Text (with safe padding for italic descenders like y/g/p) */
 .text-chrome {
+  display: inline-block;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+  padding-right: 0.08em;
   background: linear-gradient(135deg, #ffffff 0%, #dce1ec 38%, #8891a4 72%, #ffffff 100%);
   -webkit-background-clip: text;
   background-clip: text;

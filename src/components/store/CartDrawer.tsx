@@ -33,7 +33,7 @@ export function CartDrawer() {
     freeShippingRemaining,
     freeShippingProgress,
   } = useCart();
-  const { locale, isRTL, t } = useLanguage();
+  const { locale, isRTL } = useLanguage();
 
   const [couponInput, setCouponInput] = useState("");
   const [couponFeedback, setCouponFeedback] = useState<{
@@ -71,8 +71,8 @@ export function CartDrawer() {
             <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-5">
               <div className="flex items-center gap-2.5">
                 <ShoppingBag className="h-4 w-4 text-white" />
-                <h2 className="font-display text-base font-bold uppercase tracking-[0.16em] text-white">
-                  {t("Your Bag", "حقيبة التسوق")}
+                <h2 className="font-display text-lg font-bold uppercase tracking-[0.14em] text-white">
+                  Your Bag
                 </h2>
                 <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-xs text-white/80">
                   {items.reduce((s, i) => s + i.quantity, 0)}
@@ -90,20 +90,14 @@ export function CartDrawer() {
 
             {/* Free Shipping Progress Bar */}
             <div className="border-b border-white/[0.06] bg-white/[0.02] px-6 py-3.5">
-              <div className="mb-2 flex items-center justify-between text-xs">
+              <div className="mb-2 flex items-center justify-between text-[13px]">
                 <span className="flex items-center gap-1.5 text-white/80">
                   <Truck className="h-3.5 w-3.5 text-white/70" />
                   {freeShippingRemaining > 0
-                    ? t(
-                        `Add ${formatEGP(freeShippingRemaining, "en")} for FREE Egypt Shipping`,
-                        `أضف ${formatEGP(freeShippingRemaining, "ar")} للحصول على شحن مجاني`
-                      )
-                    : t(
-                        "You unlocked FREE Shipping across Egypt!",
-                        "مبروك! حصلت على شحن مجاني لكل محافظات مصر"
-                      )}
+                    ? `Add ${formatEGP(freeShippingRemaining, "en")} for FREE Egypt Shipping`
+                    : "You unlocked FREE Shipping across Egypt!"}
                 </span>
-                <span className="font-mono text-[11px] text-white/60">
+                <span className="font-mono text-xs text-white/60">
                   {freeShippingProgress}%
                 </span>
               </div>
@@ -123,21 +117,18 @@ export function CartDrawer() {
                   <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03]">
                     <ShoppingBag className="h-7 w-7 text-white/40" />
                   </div>
-                  <p className="text-sm font-semibold text-white">
-                    {t("Your bag is empty", "حقيبة التسوق فارغة")}
+                  <p className="text-base font-semibold text-white">
+                    Your bag is empty
                   </p>
-                  <p className="mt-1 text-xs text-white/50">
-                    {t(
-                      "Explore Drop 04 heavyweight essentials.",
-                      "اكتشف تشكيلة دروب 04 الجديدة الآن."
-                    )}
+                  <p className="mt-1.5 text-sm text-white/55">
+                    Explore Drop 04 heavyweight essentials.
                   </p>
                   <Link
                     href="/shop"
                     onClick={closeCart}
-                    className="mt-5 rounded-full bg-white px-6 py-2.5 text-xs font-bold uppercase tracking-widest text-black"
+                    className="mt-5 rounded-full bg-white px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-black"
                   >
-                    {t("Explore Shop", "تصفح المتجر")}
+                    Explore Shop
                   </Link>
                 </div>
               ) : (
@@ -164,9 +155,9 @@ export function CartDrawer() {
                             <Link
                               href={`/product/${item.slug}`}
                               onClick={closeCart}
-                              className="line-clamp-1 text-xs font-semibold text-white hover:underline"
+                              className="line-clamp-1 text-sm font-semibold text-white hover:underline"
                             >
-                              {locale === "ar" ? item.name_ar : item.name_en}
+                              {item.name_en}
                             </Link>
                             <button
                               type="button"
@@ -177,7 +168,7 @@ export function CartDrawer() {
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </div>
-                          <div className="mt-1 flex items-center gap-2 font-mono text-[11px] text-white/55">
+                          <div className="mt-1 flex items-center gap-2 font-mono text-xs text-white/60">
                             <span>{item.size}</span>
                             <span>•</span>
                             <span className="flex items-center gap-1">
@@ -214,7 +205,7 @@ export function CartDrawer() {
                               <Plus className="h-3 w-3" />
                             </button>
                           </div>
-                          <span className="font-mono text-xs font-bold text-white">
+                          <span className="font-mono text-sm font-bold text-white">
                             {formatEGP(item.unit_price_egp * item.quantity, locale)}
                           </span>
                         </div>
@@ -236,15 +227,15 @@ export function CartDrawer() {
                       type="text"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
-                      placeholder={t("Promo code (e.g. SEEN10)", "كود خصم (مثال: SEEN10)")}
-                      className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-2 pe-3 ps-9 font-mono text-xs text-white placeholder:text-white/35 focus:border-white/30 focus:outline-none"
+                      placeholder="Promo code (e.g. SEEN10)"
+                      className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 pe-3 ps-9 font-mono text-xs text-white placeholder:text-white/40 focus:border-white/30 focus:outline-none"
                     />
                   </div>
                   <button
                     type="submit"
                     className="rounded-xl border border-white/15 bg-white/10 px-4 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white hover:text-black"
                   >
-                    {t("Apply", "تطبيق")}
+                    Apply
                   </button>
                 </form>
 
@@ -273,19 +264,19 @@ export function CartDrawer() {
                   </div>
                 )}
 
-                <div className="space-y-1.5 text-xs">
-                  <div className="flex justify-between text-white/60">
-                    <span>{t("Subtotal", "المجموع الفرعي")}</span>
+                <div className="space-y-1.5 text-sm">
+                  <div className="flex justify-between text-white/65">
+                    <span>Subtotal</span>
                     <span className="font-mono">{formatEGP(subtotalEgp, locale)}</span>
                   </div>
                   {discountEgp > 0 && (
                     <div className="flex justify-between text-emerald-400">
-                      <span>{t("Discount", "الخصم")}</span>
+                      <span>Discount</span>
                       <span className="font-mono">-{formatEGP(discountEgp, locale)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between pt-1.5 text-sm font-bold text-white">
-                    <span>{t("Estimated Total", "الإجمالي التقديري")}</span>
+                  <div className="flex justify-between pt-1.5 text-base font-bold text-white">
+                    <span>Estimated Total</span>
                     <span className="font-mono">
                       {formatEGP(Math.max(0, subtotalEgp - discountEgp), locale)}
                     </span>
@@ -295,9 +286,9 @@ export function CartDrawer() {
                 <Link
                   href="/checkout"
                   onClick={closeCart}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-white py-3.5 text-xs font-black uppercase tracking-[0.18em] text-black transition hover:bg-white/90"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-white py-3.5 text-xs sm:text-[13px] font-black uppercase tracking-[0.18em] text-black transition hover:bg-white/90"
                 >
-                  <span>{t("Proceed to Checkout", "إتمام الطلب")}</span>
+                  <span>Proceed to Checkout</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>

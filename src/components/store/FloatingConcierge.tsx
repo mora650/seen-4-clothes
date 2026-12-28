@@ -17,7 +17,7 @@ export function FloatingConcierge() {
   return (
     <a
       href={`https://wa.me/${cleanNumber}?text=${encodeURIComponent(
-        "أهلاً SEEN 4 clothes (@seenfor.eg) 🖤 محتاج مساعدة في اختيار المقاس أو الطلب"
+        "Hello SEEN 4 clothes (@seenfor.eg), I'd like assistance with sizing or placing an order."
       )}`}
       target="_blank"
       rel="noopener noreferrer"

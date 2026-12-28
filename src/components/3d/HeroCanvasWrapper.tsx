@@ -17,10 +17,6 @@ export function HeroCanvasWrapper({
 
   useEffect(() => {
     try {
-      const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-      if (reducedMotion) return;
       const canvas = document.createElement("canvas");
       const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
       if (gl) setCanUseWebGL(true);

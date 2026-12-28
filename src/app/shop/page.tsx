@@ -121,18 +121,15 @@ function ShopContent() {
         {/* Editorial Didone Header */}
         <div className="mb-12 flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-8 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-white/40">
+            <p className="font-mono text-xs uppercase tracking-[0.24em] text-white/50">
               SEEN 4 CLOTHES // ARCHIVE
             </p>
-            <h1 className="mt-2 font-display text-4xl font-normal tracking-[-0.02em] text-white sm:text-6xl">
-              {t("The", "تشكيلة")}{" "}
-              <span className="italic text-chrome">
-                {t("Collection", "المتجر")}
-              </span>
+            <h1 className="mt-2 font-display text-4xl font-normal leading-[1.1] tracking-[-0.02em] text-white sm:text-6xl">
+              The <span className="italic text-chrome">Collection</span>
             </h1>
           </div>
-          <p className="font-mono text-xs text-white/45">
-            {filteredProducts.length} {t("Pieces", "قطعة")}
+          <p className="font-mono text-sm text-white/55">
+            {filteredProducts.length} Pieces
           </p>
         </div>
 
@@ -142,13 +139,13 @@ function ShopContent() {
             <button
               type="button"
               onClick={() => setSelectedCategorySlug("all")}
-              className={`border-b pb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
+              className={`border-b-2 pb-2 text-[13px] font-medium uppercase tracking-[0.14em] transition sm:text-sm ${
                 selectedCategorySlug === "all"
                   ? "border-white text-white"
-                  : "border-transparent text-white/45 hover:text-white"
+                  : "border-transparent text-white/55 hover:text-white"
               }`}
             >
-              {t("All", "الكل")}
+              All
             </button>
             {categories
               .filter((c) => c.is_active)
@@ -157,26 +154,26 @@ function ShopContent() {
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategorySlug(cat.slug)}
-                  className={`border-b pb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
+                  className={`border-b-2 pb-2 text-[13px] font-medium uppercase tracking-[0.14em] transition sm:text-sm ${
                     selectedCategorySlug === cat.slug
                       ? "border-white text-white"
-                      : "border-transparent text-white/45 hover:text-white"
+                      : "border-transparent text-white/55 hover:text-white"
                   }`}
                 >
-                  {locale === "ar" ? cat.name_ar : cat.name_en}
+                  {cat.name_en}
                 </button>
               ))}
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 sm:w-52 sm:flex-none">
-              <Search className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/35" />
+            <div className="relative flex-1 sm:w-56 sm:flex-none">
+              <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t("Search pieces...", "ابحث...")}
-                className="w-full rounded-[2px] border border-white/15 bg-white/[0.03] py-2 pe-3 ps-9 text-xs text-white placeholder:text-white/35 focus:border-white focus:outline-none"
+                placeholder="Search pieces..."
+                className="w-full rounded-[2px] border border-white/15 bg-white/[0.03] py-2.5 pe-3.5 ps-10 text-sm text-white placeholder:text-white/40 focus:border-white focus:outline-none"
               />
             </div>
 
@@ -187,26 +184,26 @@ function ShopContent() {
                   e.target.value as "newest" | "price-asc" | "price-desc"
                 )
               }
-              className="rounded-[2px] border border-white/15 bg-[#0b0b10] px-3.5 py-2 text-xs text-white focus:border-white focus:outline-none"
+              className="rounded-[2px] border border-white/15 bg-[#0b0b10] px-4 py-2.5 text-sm text-white focus:border-white focus:outline-none"
             >
-              <option value="newest">{t("Newest", "الأحدث")}</option>
-              <option value="price-asc">{t("Price: Low–High", "الأقل سعراً")}</option>
-              <option value="price-desc">{t("Price: High–Low", "الأعلى سعراً")}</option>
+              <option value="newest">Newest</option>
+              <option value="price-asc">Price: Low–High</option>
+              <option value="price-desc">Price: High–Low</option>
             </select>
 
             <button
               type="button"
               onClick={() => setFiltersOpen((v) => !v)}
-              className={`inline-flex items-center gap-2 rounded-[2px] border px-4 py-2 text-xs font-medium uppercase tracking-wider transition ${
+              className={`inline-flex items-center gap-2 rounded-[2px] border px-4 py-2.5 text-xs font-medium uppercase tracking-wider transition sm:text-[13px] ${
                 filtersOpen || activeFilterCount > 0
                   ? "border-white bg-white text-black"
                   : "border-white/15 text-white hover:border-white"
               }`}
             >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>{t("Filters", "فلاتر")}</span>
+              <SlidersHorizontal className="h-4 w-4" />
+              <span>Filters</span>
               {activeFilterCount > 0 && (
-                <span className="font-mono text-[10px]">
+                <span className="font-mono text-xs">
                   ({activeFilterCount})
                 </span>
               )}
