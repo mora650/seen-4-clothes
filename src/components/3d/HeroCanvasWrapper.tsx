@@ -35,7 +35,7 @@ export function HeroCanvasWrapper({
           fill
           priority
           sizes="(max-width: 768px) 100vw, 58vw"
-          className="object-cover object-center opacity-35 grayscale contrast-125"
+          className="object-cover object-center opacity-25 grayscale contrast-125"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#070708] via-[#070708]/60 to-[#070708]/40" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#070708] via-transparent to-[#070708]/75" />

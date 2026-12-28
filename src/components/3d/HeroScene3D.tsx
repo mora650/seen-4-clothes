@@ -3,11 +3,12 @@
 import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { SEEN_LOGO_SHAPES } from "./seenLogoShapes";
 
 /**
- * Direct Imperative Three.js Mirror-Chrome Sculpture of SEEN 4 clothes'
- * iconic Overlapping Double-Check Wing Emblem (✓✓) using RoomEnvironment PMREM.
- * Zero React reconciler overhead — locked 60fps studio reflections.
+ * Direct Imperative Three.js Mirror-Chrome 3D Sculpture of the complete
+ * official SEEN ✓✓ 4 clothes brand logo floating inside multi-axis
+ * metallic orbital rings using RoomEnvironment PMREM.
  */
 export default function HeroScene3D({
   scrollProgress = 0,
@@ -39,7 +40,7 @@ export default function HeroScene3D({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.3;
+    renderer.toneMappingExposure = 1.32;
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -49,119 +50,158 @@ export default function HeroScene3D({
       0.1,
       100
     );
-    camera.position.set(0, 0, 5.8);
+    camera.position.set(0, 0, 6.45);
 
     // Authentic Studio Mirror-Chrome Environment via RoomEnvironment
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
     scene.environment = envRT.texture;
 
-    // Dramatic 3-Point Runway Lighting
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+    // Dramatic 3-Point Runway Lighting + Orbiting Specular Sweep Light
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
     keyLight.position.set(5, 6, 5);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0xdce3f2, 2.2, 18);
-    rimLight.position.set(-4, 2, 3);
+    const rimLight = new THREE.PointLight(0xdce3f2, 2.3, 18);
+    rimLight.position.set(-4, 2, 3.5);
     scene.add(rimLight);
 
-    const underLight = new THREE.PointLight(0x9ca5b8, 1.2, 15);
+    const underLight = new THREE.PointLight(0x9ca5b8, 1.3, 15);
     underLight.position.set(2, -4, 3);
     scene.add(underLight);
+
+    const sweepLight = new THREE.PointLight(0xffffff, 3.2, 14);
+    sweepLight.position.set(0, 1.2, 3.4);
+    scene.add(sweepLight);
 
     // Root sculpture positioned gracefully on the right side of the Hero
     const rootGroup = new THREE.Group();
     const updatePositionForWidth = (w: number) => {
-      rootGroup.position.set(w < 768 ? 0 : 1.45, 0.05, 0);
-      rootGroup.scale.setScalar(w < 768 ? 0.72 : 1.05);
+      if (w >= 1024) {
+        rootGroup.position.set(1.3, 0.04, 0);
+        rootGroup.scale.setScalar(1.0);
+      } else if (w >= 768) {
+        rootGroup.position.set(0.92, 0.04, 0);
+        rootGroup.scale.setScalar(0.8);
+      } else {
+        rootGroup.position.set(0, -0.08, 0);
+        rootGroup.scale.setScalar(0.62);
+      }
     };
     updatePositionForWidth(container.clientWidth);
     scene.add(rootGroup);
 
-    // Sculpt Official SEEN Overlapping Double-Check Wing Emblem (✓✓)
-    const extrudeSettings: THREE.ExtrudeGeometryOptions = {
-      depth: 0.22,
-      bevelEnabled: true,
-      bevelThickness: 0.048,
-      bevelSize: 0.036,
-      bevelSegments: 6,
-    };
+    // Dual-material 3D chrome: bright mirror-platinum caps + deep liquid titanium sides
+    const faceMirrorChromeMat = new THREE.MeshStandardMaterial({
+      color: 0xf8fafc,
+      metalness: 0.92,
+      roughness: 0.08,
+      envMapIntensity: 2.35,
+    });
 
-    const s1 = new THREE.Shape();
-    s1.moveTo(-1.08, 0.06);
-    s1.lineTo(-0.34, -0.72);
-    s1.lineTo(0.68, 1.04);
-    s1.lineTo(-0.24, -0.2);
-    s1.closePath();
-
-    const s2 = new THREE.Shape();
-    s2.moveTo(-0.54, 0.06);
-    s2.lineTo(0.2, -0.72);
-    s2.lineTo(1.22, 1.04);
-    s2.lineTo(0.3, -0.2);
-    s2.closePath();
-
-    const g1 = new THREE.ExtrudeGeometry(s1, extrudeSettings);
-    const g2 = new THREE.ExtrudeGeometry(s2, extrudeSettings);
-    g1.translate(-0.08, -0.12, -0.11);
-    g2.translate(-0.08, -0.12, -0.11);
-
-    const mirrorChromeMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
+    const sideLiquidTitaniumMat = new THREE.MeshStandardMaterial({
+      color: 0x7c889e,
       metalness: 1.0,
-      roughness: 0.06,
-      envMapIntensity: 2.2,
+      roughness: 0.17,
+      envMapIntensity: 1.9,
     });
 
-    const champagneChromeMat = new THREE.MeshStandardMaterial({
-      color: 0xc9d2e3,
-      metalness: 0.96,
-      roughness: 0.11,
-      envMapIntensity: 1.95,
-    });
+    const logoMaterials: THREE.Material[] = [
+      faceMirrorChromeMat,
+      sideLiquidTitaniumMat,
+    ];
 
-    const emblemGroup = new THREE.Group();
-    const mesh1 = new THREE.Mesh(g1, mirrorChromeMat);
-    mesh1.position.z = 0.08;
-    const mesh2 = new THREE.Mesh(g2, champagneChromeMat);
-    mesh2.position.z = -0.08;
-    emblemGroup.add(mesh1, mesh2);
-    rootGroup.add(emblemGroup);
+    // Sculpt complete official SEEN ✓✓ 4 clothes 3D logo with layered depth
+    const logoGroup = new THREE.Group();
+    const logoGeometries: THREE.BufferGeometry[] = [];
 
-    // Ultra-thin Couture Orbital Rings
-    const ringGeo1 = new THREE.TorusGeometry(1.78, 0.012, 16, 140);
-    const ringGeo2 = new THREE.TorusGeometry(2.12, 0.008, 16, 140);
+    for (const item of SEEN_LOGO_SHAPES) {
+      const shape = new THREE.Shape();
+      for (let i = 0; i < item.outer.length; i += 2) {
+        if (i === 0) shape.moveTo(item.outer[i], item.outer[i + 1]);
+        else shape.lineTo(item.outer[i], item.outer[i + 1]);
+      }
+      shape.closePath();
+
+      for (const holeFlat of item.holes) {
+        const holePath = new THREE.Path();
+        for (let i = 0; i < holeFlat.length; i += 2) {
+          if (i === 0) holePath.moveTo(holeFlat[i], holeFlat[i + 1]);
+          else holePath.lineTo(holeFlat[i], holeFlat[i + 1]);
+        }
+        holePath.closePath();
+        shape.holes.push(holePath);
+      }
+
+      const depth =
+        item.part === "checks" ? 0.21 : item.part === "seen" ? 0.16 : 0.13;
+      const zShift =
+        item.part === "checks" ? -0.085 : item.part === "seen" ? -0.08 : -0.065;
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth,
+        bevelEnabled: true,
+        bevelThickness: 0.01,
+        bevelSize: 0.0028,
+        bevelSegments: 3,
+        curveSegments: 8,
+      });
+      geo.translate(0, 0, zShift);
+      logoGeometries.push(geo);
+
+      const mesh = new THREE.Mesh(geo, logoMaterials);
+      logoGroup.add(mesh);
+    }
+
+    rootGroup.add(logoGroup);
+
+    // 3 Gyroscopic Couture Orbital Rings surrounding the full 3D logo
+    const ringGeo1 = new THREE.TorusGeometry(1.78, 0.013, 16, 160);
+    const ringGeo2 = new THREE.TorusGeometry(1.98, 0.009, 16, 160);
+    const ringGeo3 = new THREE.TorusGeometry(2.14, 0.006, 12, 160);
+
     const ringMat1 = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       metalness: 1.0,
-      roughness: 0.1,
+      roughness: 0.09,
       envMapIntensity: 2.4,
     });
     const ringMat2 = new THREE.MeshStandardMaterial({
-      color: 0x9aa4b8,
+      color: 0xb8c2d4,
+      metalness: 0.96,
+      roughness: 0.16,
+      envMapIntensity: 2.0,
+    });
+    const ringMat3 = new THREE.MeshStandardMaterial({
+      color: 0x7b869c,
       metalness: 0.95,
-      roughness: 0.2,
+      roughness: 0.24,
+      envMapIntensity: 1.7,
     });
 
     const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
     const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
-    rootGroup.add(ring1, ring2);
+    const ring3 = new THREE.Mesh(ringGeo3, ringMat3);
+    rootGroup.add(ring1, ring2, ring3);
 
     // Subtle Silver Ambient Dust Particles
-    const particleCount = 60;
+    const particleCount = 65;
     const posArray = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
-      posArray[i * 3] = (Math.random() - 0.5) * 9;
-      posArray[i * 3 + 1] = (Math.random() - 0.5) * 5.5;
+      posArray[i * 3] = (Math.random() - 0.5) * 9.5;
+      posArray[i * 3 + 1] = (Math.random() - 0.5) * 5.8;
       posArray[i * 3 + 2] = (Math.random() - 0.5) * 4;
     }
     const particleGeo = new THREE.BufferGeometry();
-    particleGeo.setAttribute("position", new THREE.BufferAttribute(posArray, 3));
+    particleGeo.setAttribute(
+      "position",
+      new THREE.BufferAttribute(posArray, 3)
+    );
     const particleMat = new THREE.PointsMaterial({
       color: 0xdce3f2,
-      size: 0.025,
+      size: 0.024,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.42,
     });
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
@@ -195,22 +235,31 @@ export default function HeroScene3D({
       const t = clock.getElapsedTime();
       const sp = scrollRef.current;
 
-      const targetY = pointer.x * 0.48 + sp * 1.1;
-      const targetX = -pointer.y * 0.28 + sp * 0.25;
+      const targetY = pointer.x * 0.44 + sp * 1.05;
+      const targetX = -pointer.y * 0.24 + sp * 0.22;
 
       rootGroup.rotation.y += (targetY - rootGroup.rotation.y) * 0.05;
       rootGroup.rotation.x += (targetX - rootGroup.rotation.x) * 0.05;
-      rootGroup.position.y = Math.sin(t * 1.1) * 0.12 - sp * 0.7;
+      rootGroup.position.y = Math.sin(t * 1.05) * 0.11 - sp * 0.65;
 
-      emblemGroup.rotation.y = Math.sin(t * 0.55) * 0.34;
-      emblemGroup.rotation.z = Math.cos(t * 0.4) * 0.04;
+      // Fluid 3D floating rotation on the full SEEN ✓✓ 4 clothes logo
+      logoGroup.rotation.y = Math.sin(t * 0.65) * 0.38;
+      logoGroup.rotation.x = Math.sin(t * 0.48) * 0.11;
+      logoGroup.rotation.z = Math.cos(t * 0.42) * 0.03;
 
-      ring1.rotation.x = t * 0.24 + 0.75;
-      ring1.rotation.y = t * 0.14;
-      ring2.rotation.x = -t * 0.18 - 0.55;
+      // Sweeping specular highlight gliding across the chrome logo
+      sweepLight.position.x = Math.sin(t * 0.85) * 3.2;
+      sweepLight.position.y = 1.1 + Math.cos(t * 0.6) * 1.1;
+
+      // Counter-rotating gyroscopic orbital rings
+      ring1.rotation.x = t * 0.24 + 0.72;
+      ring1.rotation.y = t * 0.15;
+      ring2.rotation.x = -t * 0.18 - 0.52;
       ring2.rotation.z = t * 0.22;
+      ring3.rotation.y = -t * 0.14 + 0.4;
+      ring3.rotation.x = Math.sin(t * 0.25) * 0.35 + 1.15;
 
-      particles.rotation.y = t * 0.03;
+      particles.rotation.y = t * 0.028;
 
       renderer.render(scene, camera);
     };
@@ -220,15 +269,16 @@ export default function HeroScene3D({
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("mousemove", onPointerMove);
       ro.disconnect();
-      g1.dispose();
-      g2.dispose();
+      for (const g of logoGeometries) g.dispose();
       ringGeo1.dispose();
       ringGeo2.dispose();
+      ringGeo3.dispose();
       particleGeo.dispose();
-      mirrorChromeMat.dispose();
-      champagneChromeMat.dispose();
+      faceMirrorChromeMat.dispose();
+      sideLiquidTitaniumMat.dispose();
       ringMat1.dispose();
       ringMat2.dispose();
+      ringMat3.dispose();
       particleMat.dispose();
       envRT.dispose();
       pmrem.dispose();
