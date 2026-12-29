@@ -1,19 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import {
+  Check,
+  CheckCircle2,
   Eye,
   MessageCircle,
   Printer,
+  Save,
   Search,
+  Send,
   X,
+  XCircle,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { BrandLogo } from "@/components/store/BrandLogo";
 import {
   buildCustomerFollowUpWhatsApp,
+  buildWhatsAppOrderUrl,
   formatEGP,
+  toWhatsAppIntlPhone,
 } from "@/lib/utils";
 import type { Order, OrderStatus } from "@/types/store";
 
@@ -25,6 +32,14 @@ const STATUSES: OrderStatus[] = [
   "cancelled",
 ];
 
+const STATUS_LABELS: Record<OrderStatus, string> = {
+  pending: "Pending Review",
+  confirmed: "Approved",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancelled: "Rejected / Cancelled",
+};
+
 const STATUS_COLORS: Record<OrderStatus, string> = {
   pending: "bg-amber-500/20 text-amber-300",
   confirmed: "bg-sky-500/20 text-sky-300",
@@ -34,10 +49,53 @@ const STATUS_COLORS: Record<OrderStatus, string> = {
 };
 
 export function AdminOrdersTab() {
-  const { orders, updateOrderStatus } = useStore();
+  const { orders, updateOrderStatus, settings, updateSettings } = useStore();
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "all">("all");
   const [search, setSearch] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+
+  const [receiverInput, setReceiverInput] = useState(
+    settings.order_receiver_whatsapp || settings.whatsapp_number || ""
+  );
+  const [autoOpenWa, setAutoOpenWa] = useState(
+    settings.auto_open_order_whatsapp !== false
+  );
+  const [savedReceiver, setSavedReceiver] = useState(false);
+
+  useEffect(() => {
+    setReceiverInput(
+      settings.order_receiver_whatsapp || settings.whatsapp_number || ""
+    );
+    setAutoOpenWa(settings.auto_open_order_whatsapp !== false);
+  }, [
+    settings.order_receiver_whatsapp,
+    settings.whatsapp_number,
+    settings.auto_open_order_whatsapp,
+  ]);
+
+  const activeReceiverPhone =
+    settings.order_receiver_whatsapp || settings.whatsapp_number || "201113620712";
+
+  const handleSaveReceiver = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const normalized = toWhatsAppIntlPhone(receiverInput, activeReceiverPhone);
+    await updateSettings({
+      ...settings,
+      order_receiver_whatsapp: normalized,
+      auto_open_order_whatsapp: autoOpenWa,
+    });
+    setReceiverInput(normalized);
+    setSavedReceiver(true);
+    setTimeout(() => setSavedReceiver(false), 2000);
+  };
+
+  const testWhatsAppUrl = `https://wa.me/${toWhatsAppIntlPhone(
+    receiverInput || activeReceiverPhone
+  )}?text=${encodeURIComponent(
+    "TEST ORDER ALERT — SEEN 4 CLOTHES (@seenfor.eg)\nYour WhatsApp number is successfully linked to receive all new buyer & order details!"
+  )}`;
+
+  const pendingCount = orders.filter((o) => o.status === "pending").length;
 
   const filtered = orders.filter((o) => {
     if (statusFilter !== "all" && o.status !== statusFilter) return false;
@@ -59,9 +117,70 @@ export function AdminOrdersTab() {
 
   return (
     <div className="space-y-6">
+      {/* Linked Order-Receiver WhatsApp Card */}
+      <form
+        onSubmit={handleSaveReceiver}
+        className="no-print rounded-2xl border border-emerald-500/25 bg-[#0a100e] p-5"
+      >
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <MessageCircle className="h-4 w-4 text-emerald-400" />
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-white">
+                Linked Order-Receiver WhatsApp
+              </h2>
+            </div>
+            <p className="text-xs text-white/60">
+              All buyer information (name, phone, address, items, payment &amp; receipt) is sent to this WhatsApp number on checkout and via 1-click forward below.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <input
+              type="text"
+              value={receiverInput}
+              onChange={(e) => setReceiverInput(e.target.value)}
+              placeholder="e.g. 01113620712 or 2010..."
+              className="w-52 rounded-xl border border-white/15 bg-black/60 px-3.5 py-2.5 font-mono text-xs text-white placeholder:text-white/35 focus:border-emerald-400/60 focus:outline-none"
+            />
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-xs text-white/80">
+              <input
+                type="checkbox"
+                checked={autoOpenWa}
+                onChange={(e) => setAutoOpenWa(e.target.checked)}
+                className="accent-emerald-400"
+              />
+              Auto-send on Checkout
+            </label>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-black transition hover:bg-white/90"
+            >
+              {savedReceiver ? (
+                <>
+                  <Check className="h-3.5 w-3.5" /> Saved
+                </>
+              ) : (
+                <>
+                  <Save className="h-3.5 w-3.5" /> Save Number
+                </>
+              )}
+            </button>
+            <a
+              href={testWhatsAppUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-3.5 py-2.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25"
+            >
+              <Send className="h-3.5 w-3.5" /> Test
+            </a>
+          </div>
+        </div>
+      </form>
+
       {/* Filter & Search Bar */}
       <div className="no-print flex flex-wrap items-center justify-between gap-4">
-        <div className="relative min-w-[240px] flex-1 max-w-md">
+        <div className="relative min-w-[240px] max-w-md flex-1">
           <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
           <input
             type="text"
@@ -92,10 +211,13 @@ export function AdminOrdersTab() {
               className={`rounded-full px-3.5 py-1.5 font-mono text-[11px] uppercase ${
                 statusFilter === st
                   ? "bg-white font-bold text-black"
-                  : "border border-white/10 text-white/65"
+                  : st === "pending" && pendingCount > 0
+                    ? "border border-amber-400/40 bg-amber-500/10 text-amber-300"
+                    : "border border-white/10 text-white/65"
               }`}
             >
-              {st}
+              {STATUS_LABELS[st]}
+              {st === "pending" && pendingCount > 0 ? ` (${pendingCount})` : ""}
             </button>
           ))}
         </div>
@@ -112,65 +234,106 @@ export function AdminOrdersTab() {
               <th className="px-4 py-3 text-start">Payment</th>
               <th className="px-4 py-3 text-start">Total</th>
               <th className="px-4 py-3 text-start">Status</th>
-              <th className="px-4 py-3 text-end">Actions</th>
+              <th className="px-4 py-3 text-end">Review &amp; Dispatch</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/[0.06]">
-            {filtered.map((o) => (
-              <tr key={o.id} className="hover:bg-white/[0.02]">
-                <td className="px-4 py-3 font-mono font-bold text-white">
-                  {o.order_code}
-                </td>
-                <td className="px-4 py-3">
-                  <p className="font-semibold text-white">{o.customer_name}</p>
-                  <p className="font-mono text-[10px] text-white/50">
-                    {o.customer_phone}
-                  </p>
-                </td>
-                <td className="px-4 py-3 text-white/75">
-                  {o.governorate_name} — {o.city_area}
-                </td>
-                <td className="px-4 py-3 font-mono uppercase text-white/70">
-                  {o.payment_method.replace("_", " ")}
-                </td>
-                <td className="px-4 py-3 font-mono font-bold text-white">
-                  {formatEGP(o.total_egp)}
-                </td>
-                <td className="px-4 py-3">
-                  <span
-                    className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-bold uppercase ${STATUS_COLORS[o.status]}`}
-                  >
-                    {o.status}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-end">
-                  <div className="inline-flex items-center gap-1.5">
-                    <a
-                      href={buildCustomerFollowUpWhatsApp(o)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="WhatsApp Customer"
-                      className="rounded-lg border border-emerald-500/30 p-1.5 text-emerald-400 hover:bg-emerald-500/20"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" />
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedOrder(o)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-white hover:text-black"
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                      Manage
-                    </button>
-                  </div>
+            {filtered.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={7}
+                  className="px-4 py-12 text-center font-mono text-xs text-white/45"
+                >
+                  No orders in this filter yet. New customer orders appear here as Pending Review.
                 </td>
               </tr>
-            ))}
+            ) : (
+              filtered.map((o) => (
+                <tr key={o.id} className="hover:bg-white/[0.02]">
+                  <td className="px-4 py-3 font-mono font-bold text-white">
+                    {o.order_code}
+                  </td>
+                  <td className="px-4 py-3">
+                    <p className="font-semibold text-white">{o.customer_name}</p>
+                    <p className="font-mono text-[10px] text-white/50">
+                      {o.customer_phone}
+                    </p>
+                  </td>
+                  <td className="px-4 py-3 text-white/75">
+                    {o.governorate_name} — {o.city_area}
+                  </td>
+                  <td className="px-4 py-3 font-mono uppercase text-white/70">
+                    {o.payment_method.replace("_", " ")}
+                  </td>
+                  <td className="px-4 py-3 font-mono font-bold text-white">
+                    {formatEGP(o.total_egp)}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-bold uppercase ${STATUS_COLORS[o.status]}`}
+                    >
+                      {STATUS_LABELS[o.status]}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-end">
+                    <div className="inline-flex items-center gap-1.5">
+                      {o.status === "pending" && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleStatusChange(o.id, "confirmed")}
+                            title="Approve Order"
+                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1.5 text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-black"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleStatusChange(o.id, "cancelled")}
+                            title="Reject Order & Restore Stock"
+                            className="inline-flex items-center gap-1 rounded-lg bg-red-500/15 px-2 py-1.5 text-[11px] font-bold text-red-300 transition hover:bg-red-500 hover:text-white"
+                          >
+                            <XCircle className="h-3.5 w-3.5" />
+                          </button>
+                        </>
+                      )}
+                      <a
+                        href={buildWhatsAppOrderUrl(o, activeReceiverPhone)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Forward Full Buyer Info to Linked WhatsApp"
+                        className="rounded-lg border border-sky-400/30 p-1.5 text-sky-300 hover:bg-sky-500/20"
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                      </a>
+                      <a
+                        href={buildCustomerFollowUpWhatsApp(o)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="WhatsApp Customer"
+                        className="rounded-lg border border-emerald-500/30 p-1.5 text-emerald-400 hover:bg-emerald-500/20"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedOrder(o)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-white hover:text-black"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        Review
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
 
-      {/* Order Detail & Printable Slip Modal */}
+      {/* Order Review, Approval & Printable Slip Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
           <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/15 bg-[#0b0b10] p-6 sm:p-8">
@@ -178,10 +341,14 @@ export function AdminOrdersTab() {
               <div>
                 <div className="mb-2">
                   <BrandLogo size="sm" className="print:hidden" />
-                  <BrandLogo size="sm" variant="dark" className="hidden print:inline-flex" />
+                  <BrandLogo
+                    size="sm"
+                    variant="dark"
+                    className="hidden print:inline-flex"
+                  />
                 </div>
                 <p className="font-mono text-[10px] uppercase text-white/50">
-                  SEEN 4 CLOTHES — ORDER SLIP
+                  SEEN 4 CLOTHES — ORDER REVIEW SLIP
                 </p>
                 <h2 className="font-display text-2xl font-extrabold text-white">
                   {selectedOrder.order_code}
@@ -206,10 +373,41 @@ export function AdminOrdersTab() {
               </div>
             </div>
 
+            {/* Dedicated Pending Review Decision Banner */}
+            {selectedOrder.status === "pending" && (
+              <div className="no-print mb-6 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4">
+                <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-amber-200">
+                  Awaiting Admin Review — Verify Buyer &amp; Receipt Below
+                </p>
+                <div className="flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleStatusChange(selectedOrder.id, "confirmed")
+                    }
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-emerald-400 px-5 py-2.5 text-xs font-black uppercase tracking-wider text-black transition hover:bg-emerald-300"
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    Approve &amp; Confirm Order
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleStatusChange(selectedOrder.id, "cancelled")
+                    }
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-red-400/40 bg-red-500/15 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-red-300 transition hover:bg-red-500 hover:text-white"
+                  >
+                    <XCircle className="h-4 w-4" />
+                    Reject &amp; Restore Stock
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* One-Click Status Pipeline */}
             <div className="no-print mb-6">
               <p className="mb-2 font-mono text-[10px] uppercase text-white/55">
-                Update Order Status (Cancelling auto-restores variant stock)
+                Order Pipeline (Cancelling auto-restores variant stock)
               </p>
               <div className="flex flex-wrap gap-2">
                 {STATUSES.map((st) => (
@@ -223,7 +421,7 @@ export function AdminOrdersTab() {
                         : "border border-white/15 text-white/70 hover:border-white"
                     }`}
                   >
-                    {st}
+                    {STATUS_LABELS[st]}
                   </button>
                 ))}
               </div>
@@ -233,7 +431,7 @@ export function AdminOrdersTab() {
             <div className="mb-5 grid gap-3 rounded-2xl border border-white/10 bg-black/40 p-4 text-xs sm:grid-cols-2">
               <div>
                 <p className="font-mono text-[10px] uppercase text-white/45">
-                  Customer
+                  Buyer Information
                 </p>
                 <p className="mt-1 font-bold text-white">
                   {selectedOrder.customer_name}
@@ -241,6 +439,9 @@ export function AdminOrdersTab() {
                 <p className="font-mono text-white/75">
                   {selectedOrder.customer_phone}
                 </p>
+                {selectedOrder.customer_email && (
+                  <p className="text-white/60">{selectedOrder.customer_email}</p>
+                )}
               </div>
               <div>
                 <p className="font-mono text-[10px] uppercase text-white/45">
@@ -250,6 +451,11 @@ export function AdminOrdersTab() {
                   {selectedOrder.governorate_name} — {selectedOrder.city_area}
                 </p>
                 <p className="text-white/70">{selectedOrder.street_address}</p>
+                {selectedOrder.notes && (
+                  <p className="mt-1 text-amber-200/80">
+                    Note: {selectedOrder.notes}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -269,7 +475,7 @@ export function AdminOrdersTab() {
                   </span>
                 </div>
               ))}
-              <div className="border-t border-white/10 pt-3 mt-2 space-y-1">
+              <div className="mt-2 space-y-1 border-t border-white/10 pt-3">
                 <div className="flex justify-between text-white/60">
                   <span>Shipping</span>
                   <span className="font-mono">
@@ -284,7 +490,7 @@ export function AdminOrdersTab() {
                     </span>
                   </div>
                 )}
-                <div className="flex justify-between text-sm font-bold text-white pt-1">
+                <div className="flex justify-between pt-1 text-sm font-bold text-white">
                   <span>Total ({selectedOrder.payment_method.toUpperCase()})</span>
                   <span className="font-mono">
                     {formatEGP(selectedOrder.total_egp)}
@@ -311,7 +517,16 @@ export function AdminOrdersTab() {
               </div>
             )}
 
-            <div className="no-print flex justify-end">
+            <div className="no-print flex flex-wrap justify-end gap-3">
+              <a
+                href={buildWhatsAppOrderUrl(selectedOrder, activeReceiverPhone)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-sky-400/40 bg-sky-500/15 px-5 py-3 text-xs font-bold uppercase tracking-wider text-sky-200 hover:bg-sky-500/25"
+              >
+                <Send className="h-4 w-4" />
+                Forward Buyer Info to Linked WhatsApp
+              </a>
               <a
                 href={buildCustomerFollowUpWhatsApp(selectedOrder)}
                 target="_blank"

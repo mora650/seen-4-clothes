@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Check, Plus, Save, Trash2 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
+import { toWhatsAppIntlPhone } from "@/lib/utils";
 import type { Category, Coupon, SiteSettings } from "@/types/store";
 
 export function AdminCmsTab() {
@@ -22,6 +23,10 @@ export function AdminCmsTab() {
   const [draftSettings, setDraftSettings] = useState<SiteSettings>(settings);
   const [savedToast, setSavedToast] = useState(false);
 
+  useEffect(() => {
+    setDraftSettings(settings);
+  }, [settings]);
+
   const [newCouponCode, setNewCouponCode] = useState("");
   const [newCouponType, setNewCouponType] = useState<"percentage" | "fixed">(
     "percentage"
@@ -34,7 +39,15 @@ export function AdminCmsTab() {
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
-    await updateSettings(draftSettings);
+    const cleaned: SiteSettings = {
+      ...draftSettings,
+      whatsapp_number: toWhatsAppIntlPhone(draftSettings.whatsapp_number),
+      order_receiver_whatsapp: toWhatsAppIntlPhone(
+        draftSettings.order_receiver_whatsapp || draftSettings.whatsapp_number
+      ),
+    };
+    setDraftSettings(cleaned);
+    await updateSettings(cleaned);
     setSavedToast(true);
     setTimeout(() => setSavedToast(false), 2000);
   };
@@ -182,7 +195,7 @@ export function AdminCmsTab() {
           </div>
           <div>
             <label className="mb-1 block font-mono text-[10px] uppercase text-white/55">
-              Official WhatsApp Number (with 20)
+              Storefront Support WhatsApp (with 20)
             </label>
             <input
               type="text"
@@ -195,6 +208,40 @@ export function AdminCmsTab() {
               }
               className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 font-mono text-xs text-white"
             />
+          </div>
+          <div>
+            <label className="mb-1 block font-mono text-[10px] uppercase text-emerald-300">
+              Order Receiver WhatsApp (Gets All Buyer Info)
+            </label>
+            <input
+              type="text"
+              value={
+                draftSettings.order_receiver_whatsapp ||
+                draftSettings.whatsapp_number
+              }
+              onChange={(e) =>
+                setDraftSettings({
+                  ...draftSettings,
+                  order_receiver_whatsapp: e.target.value,
+                })
+              }
+              placeholder="e.g. 01113620712 or 2010..."
+              className="w-full rounded-xl border border-emerald-500/30 bg-black/50 px-3.5 py-2.5 font-mono text-xs text-white"
+            />
+            <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-xs text-white/70">
+              <input
+                type="checkbox"
+                checked={draftSettings.auto_open_order_whatsapp !== false}
+                onChange={(e) =>
+                  setDraftSettings({
+                    ...draftSettings,
+                    auto_open_order_whatsapp: e.target.checked,
+                  })
+                }
+                className="accent-emerald-400"
+              />
+              Auto-open WhatsApp with full buyer dossier on Checkout
+            </label>
           </div>
           <div>
             <label className="mb-1 block font-mono text-[10px] uppercase text-white/55">

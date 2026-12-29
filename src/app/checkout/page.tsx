@@ -150,6 +150,20 @@ export default function CheckoutPage() {
       const saved = await createOrder(newOrder);
       clearCart();
       setConfirmedOrder(saved);
+
+      if (settings.auto_open_order_whatsapp !== false) {
+        const targetWa =
+          settings.order_receiver_whatsapp || settings.whatsapp_number;
+        try {
+          window.open(
+            buildWhatsAppOrderUrl(saved, targetWa, "en"),
+            "_blank",
+            "noopener,noreferrer"
+          );
+        } catch {
+          // Popup blocker fallback: button remains visible on screen
+        }
+      }
     } catch {
       setErrorMsg(
         t("Could not place order. Please try again.", "حدث خطأ أثناء تأكيد الطلب. حاول مرة أخرى.")
@@ -161,10 +175,12 @@ export default function CheckoutPage() {
 
   // Order Confirmation Screen
   if (confirmedOrder) {
+    const targetWhatsApp =
+      settings.order_receiver_whatsapp || settings.whatsapp_number;
     const whatsappUrl = buildWhatsAppOrderUrl(
       confirmedOrder,
-      settings.whatsapp_number,
-      locale
+      targetWhatsApp,
+      "en"
     );
 
     return (
@@ -173,17 +189,14 @@ export default function CheckoutPage() {
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
             <CheckCircle2 className="h-9 w-9" />
           </div>
-          <p className="font-mono text-xs uppercase tracking-[0.25em] text-emerald-400">
-            {t("ORDER CONFIRMED", "تم تسجيل الطلب بنجاح")}
+          <p className="font-mono text-xs uppercase tracking-[0.25em] text-amber-300">
+            ORDER RECEIVED · PENDING REVIEW
           </p>
           <h1 className="mt-2 font-display text-3xl font-extrabold text-white">
             {confirmedOrder.order_code}
           </h1>
           <p className="mt-2 text-sm text-white/65">
-            {t(
-              "Thank you for shopping with SEEN Men's Wear (@seenfor.eg). Save your order code to track delivery.",
-              "شكراً لطلبك من SEEN Men's Wear (@seenfor.eg). احتفظ برقم الطلب لمتابعة حالة الشحن."
-            )}
+            Thank you for ordering from SEEN 4 clothes (@seenfor.eg). Our team is reviewing your order now — tap below to send your full details on WhatsApp for instant approval.
           </p>
 
           <div className="mt-6 rounded-2xl border border-white/[0.08] bg-black/40 p-5 text-start text-xs">

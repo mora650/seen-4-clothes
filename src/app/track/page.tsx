@@ -17,8 +17,8 @@ import { formatEGP } from "@/lib/utils";
 import type { Order, OrderStatus } from "@/types/store";
 
 const PIPELINE: { key: OrderStatus; en: string; ar: string }[] = [
-  { key: "pending", en: "Pending", ar: "قيد المراجعة" },
-  { key: "confirmed", en: "Confirmed", ar: "تم التأكيد" },
+  { key: "pending", en: "Pending Review", ar: "قيد المراجعة" },
+  { key: "confirmed", en: "Approved", ar: "تم التأكيد" },
   { key: "shipped", en: "Shipped", ar: "تم الشحن" },
   { key: "delivered", en: "Delivered", ar: "تم التسليم" },
 ];

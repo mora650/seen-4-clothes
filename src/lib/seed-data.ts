@@ -68,6 +68,9 @@ export const INITIAL_SITE_SETTINGS: SiteSettings = {
   hero_cta_ar: "تسوّق أحدث التشكيلة",
   free_shipping_threshold_egp: 2500,
   whatsapp_number: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201113620712",
+  order_receiver_whatsapp:
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "201113620712",
+  auto_open_order_whatsapp: true,
   instapay_handle:
     process.env.NEXT_PUBLIC_INSTAPAY_HANDLE || "seenfor.eg@instapay",
   vodafone_cash_number:

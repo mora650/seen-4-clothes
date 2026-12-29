@@ -124,6 +124,8 @@ export interface SiteSettings {
   hero_cta_ar: string;
   free_shipping_threshold_egp: number;
   whatsapp_number: string;
+  order_receiver_whatsapp?: string;
+  auto_open_order_whatsapp?: boolean;
   instapay_handle: string;
   vodafone_cash_number: string;
   instagram_handle: string;

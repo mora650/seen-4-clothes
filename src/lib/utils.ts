@@ -24,6 +24,22 @@ export function isValidEgyptianPhone(input: string): boolean {
   return /^01[0125][0-9]{8}$/.test(normalized);
 }
 
+/**
+ * Converts an Egyptian local number (01xxxxxxxxx) or international number
+ * (+201xxxxxxxxx / 201xxxxxxxxx / foreign country code) into clean digits for wa.me.
+ */
+export function toWhatsAppIntlPhone(
+  input: string,
+  fallback = "201113620712"
+): string {
+  const digits = (input || "").replace(/\D/g, "");
+  if (!digits) return fallback;
+  if (/^01[0125]\d{8}$/.test(digits)) {
+    return `2${digits}`;
+  }
+  return digits;
+}
+
 export function generateOrderCode(): string {
   const num = Math.floor(1000 + Math.random() * 9000);
   return `SEEN-${num}`;
@@ -31,10 +47,10 @@ export function generateOrderCode(): string {
 
 export function buildWhatsAppOrderUrl(
   order: Order,
-  brandWhatsApp: string,
+  receiverWhatsApp: string,
   locale: Locale = "en"
 ): string {
-  const cleanBrand = brandWhatsApp.replace(/\D/g, "") || "201000000000";
+  const cleanReceiver = toWhatsAppIntlPhone(receiverWhatsApp);
   const itemsText = order.items
     .map(
       (i) =>
@@ -47,19 +63,58 @@ export function buildWhatsAppOrderUrl(
 
   const paymentLabel =
     order.payment_method === "cod"
-      ? "Cash on Delivery"
+      ? "Cash on Delivery (COD)"
       : order.payment_method === "instapay"
         ? "InstaPay"
         : "Vodafone Cash";
 
-  const message = `Hello SEEN 4 clothes (@seenfor.eg)\nOrder Confirmation: ${order.order_code}\nName: ${order.customer_name}\nPhone: ${order.customer_phone}\nLocation: ${order.governorate_name} - ${order.city_area}\nAddress: ${order.street_address}\nPayment: ${paymentLabel}\n\nItems:\n${itemsText}\n\nTotal: ${formatEGP(order.total_egp, "en")}`;
+  const lines = [
+    `NEW ORDER — SEEN 4 CLOTHES (@seenfor.eg)`,
+    `Order Code: ${order.order_code}`,
+    `Status: ${order.status === "pending" ? "PENDING REVIEW" : order.status.toUpperCase()}`,
+    ``,
+    `BUYER INFORMATION:`,
+    `Name: ${order.customer_name}`,
+    `Mobile: ${order.customer_phone}`,
+    ...(order.customer_email ? [`Email: ${order.customer_email}`] : []),
+    `Governorate: ${order.governorate_name} — ${order.city_area}`,
+    `Street Address: ${order.street_address}`,
+    ...(order.notes ? [`Delivery Notes: ${order.notes}`] : []),
+    ``,
+    `ORDER ITEMS:`,
+    itemsText,
+    ``,
+    `PAYMENT & TOTALS:`,
+    `Method: ${paymentLabel}`,
+    `Subtotal: ${formatEGP(order.subtotal_egp, "en")}`,
+    ...(order.discount_egp > 0
+      ? [
+          `Discount${order.coupon_code ? ` (${order.coupon_code})` : ""}: -${formatEGP(order.discount_egp, "en")}`,
+        ]
+      : []),
+    `Shipping: ${order.shipping_egp === 0 ? "FREE" : formatEGP(order.shipping_egp, "en")}`,
+    `TOTAL DUE: ${formatEGP(order.total_egp, "en")}`,
+    ...(order.payment_receipt_url
+      ? [``, `Payment Receipt Screenshot: ${order.payment_receipt_url}`]
+      : []),
+  ];
 
-  return `https://wa.me/${cleanBrand}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${cleanReceiver}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
 export function buildCustomerFollowUpWhatsApp(order: Order): string {
-  const normalized = normalizeEgyptianPhone(order.customer_phone);
-  const intlPhone = normalized.startsWith("0") ? `2${normalized}` : normalized;
-  const message = `Hello ${order.customer_name},\nThis is SEEN 4 clothes (@seenfor.eg) regarding your order ${order.order_code}.\nCurrent Status: ${order.status.toUpperCase()}\nTotal: ${formatEGP(order.total_egp, "en")}`;
+  const intlPhone = toWhatsAppIntlPhone(order.customer_phone);
+
+  let message: string;
+  if (order.status === "confirmed") {
+    message = `Hello ${order.customer_name},\nGreat news from SEEN 4 clothes (@seenfor.eg)! Your order ${order.order_code} has been REVIEWED & APPROVED.\nWe are preparing your pieces for delivery to ${order.governorate_name} (${order.city_area}).\nTotal: ${formatEGP(order.total_egp, "en")}`;
+  } else if (order.status === "shipped") {
+    message = `Hello ${order.customer_name},\nYour SEEN 4 clothes (@seenfor.eg) order ${order.order_code} is now OUT FOR DELIVERY to ${order.governorate_name} (${order.city_area}).\nTotal Due: ${formatEGP(order.total_egp, "en")}`;
+  } else if (order.status === "cancelled") {
+    message = `Hello ${order.customer_name},\nThis is SEEN 4 clothes (@seenfor.eg) regarding order ${order.order_code}. Your order has been cancelled. Reply here if you need any assistance.`;
+  } else {
+    message = `Hello ${order.customer_name},\nThis is SEEN 4 clothes (@seenfor.eg) regarding your order ${order.order_code}.\nCurrent Status: ${order.status === "pending" ? "PENDING REVIEW" : order.status.toUpperCase()}\nTotal: ${formatEGP(order.total_egp, "en")}`;
+  }
+
   return `https://wa.me/${intlPhone}?text=${encodeURIComponent(message)}`;
 }
