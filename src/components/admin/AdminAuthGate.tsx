@@ -7,7 +7,11 @@ import {
   getSupabaseBrowserClient,
   isSupabaseConfigured,
 } from "@/lib/supabase/client";
-import { isCloudinaryConfigured } from "@/lib/cloudinary";
+import {
+  fetchServerMediaStatus,
+  isCloudinaryConfigured,
+  type ServerMediaProvider,
+} from "@/lib/cloudinary";
 import { BrandLogo } from "@/components/store/BrandLogo";
 import { ADMIN_PASSCODE_SESSION_KEY, useStore } from "@/context/StoreContext";
 
@@ -34,6 +38,17 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [serverCdn, setServerCdn] = useState<ServerMediaProvider>("none");
+
+  useEffect(() => {
+    let active = true;
+    fetchServerMediaStatus().then((status) => {
+      if (active) setServerCdn(status.provider);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     async function checkSession() {
@@ -169,7 +184,13 @@ export function AdminAuthGate({ children }: AdminAuthGateProps) {
               <Cloud className="h-3.5 w-3.5" /> Media CDN
             </span>
             <span className="text-emerald-400">
-              {cloudinaryLive ? "● Cloudinary CDN" : "● Supabase WebP CDN"}
+              {serverCdn === "cloudflare-r2"
+                ? "● Cloudflare R2 CDN"
+                : cloudinaryLive
+                  ? "● Cloudinary CDN"
+                  : serverCdn === "vercel-blob"
+                    ? "● Vercel Blob + Supabase CDN"
+                    : "● Supabase WebP CDN"}
             </span>
           </div>
         </div>

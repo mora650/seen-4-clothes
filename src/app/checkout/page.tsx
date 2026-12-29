@@ -74,7 +74,12 @@ export default function CheckoutPage() {
     setUploadingReceipt(true);
     setErrorMsg("");
     try {
-      const res = await compressAndUploadImage(file);
+      const res = await compressAndUploadImage(
+        file,
+        undefined,
+        undefined,
+        "receipt"
+      );
       setReceiptUrl(res.url);
       setReceiptStats(
         `${formatBytes(res.originalSize)} → ${formatBytes(res.compressedSize)} WebP (-${res.savedPercent}%)`

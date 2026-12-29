@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import {
   ArrowLeft,
@@ -13,8 +13,11 @@ import {
 } from "lucide-react";
 import {
   compressAndUploadImage,
+  fetchServerMediaStatus,
   formatBytes,
+  formatProviderLabel,
   isCloudinaryConfigured,
+  type ServerMediaProvider,
 } from "@/lib/cloudinary";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { useStore } from "@/context/StoreContext";
@@ -40,6 +43,7 @@ export function SmartImageUploader({
   const [logs, setLogs] = useState<UploadLog[]>([]);
   const [urlInput, setUrlInput] = useState("");
   const [error, setError] = useState("");
+  const [serverCdn, setServerCdn] = useState<ServerMediaProvider>("none");
 
   const { settings } = useStore();
   const cloudOverride = {
@@ -48,6 +52,31 @@ export function SmartImageUploader({
   };
   const cloudinaryReady = isCloudinaryConfigured(cloudOverride);
   const supabaseReady = isSupabaseConfigured();
+
+  useEffect(() => {
+    let active = true;
+    fetchServerMediaStatus().then((status) => {
+      if (active) setServerCdn(status.provider);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const cdnStatusLabel =
+    serverCdn === "cloudflare-r2"
+      ? "Cloudflare R2 Free CDN Live (10GB · Zero Egress)"
+      : cloudinaryReady
+        ? "Cloudinary Free CDN Connected (25GB)"
+        : serverCdn === "vercel-blob" && supabaseReady
+          ? "Vercel Blob + Supabase Dual Cloud CDN Live"
+          : serverCdn === "vercel-blob"
+            ? "Vercel Blob Free CDN Live"
+            : supabaseReady
+              ? "Supabase Cloud WebP CDN Live (Zero-Cost)"
+              : "Local WebP Preview Mode";
+  const anyCloudReady =
+    cloudinaryReady || serverCdn !== "none" || supabaseReady;
 
   const processFiles = async (fileList: FileList | File[]) => {
     const files = Array.from(fileList).filter((f) =>
@@ -75,12 +104,7 @@ export function SmartImageUploader({
         newLogs.push({
           name: file.name,
           stats: `${formatBytes(res.originalSize)} → ${formatBytes(res.compressedSize)} WebP (-${res.savedPercent}%)`,
-          provider:
-            res.provider === "cloudinary"
-              ? "Cloudinary CDN"
-              : res.provider === "supabase-cdn"
-                ? "Supabase Cloud CDN"
-                : "Local WebP",
+          provider: formatProviderLabel(res.provider),
         });
       }
 
@@ -137,17 +161,13 @@ export function SmartImageUploader({
         </label>
         <span
           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] ${
-            cloudinaryReady || supabaseReady
+            anyCloudReady
               ? "bg-emerald-500/15 text-emerald-300"
               : "bg-amber-500/15 text-amber-300"
           }`}
         >
           <Zap className="h-3 w-3" />
-          {cloudinaryReady
-            ? "Cloudinary Free CDN Connected"
-            : supabaseReady
-              ? "Supabase Cloud WebP CDN Live (Zero-Cost)"
-              : "Local WebP Preview Mode"}
+          {cdnStatusLabel}
         </span>
       </div>
 
