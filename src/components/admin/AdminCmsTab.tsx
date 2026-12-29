@@ -163,22 +163,6 @@ export function AdminCmsTab() {
           </div>
           <div>
             <label className="mb-1 block font-mono text-[10px] uppercase text-white/55">
-              Drop Badge
-            </label>
-            <input
-              type="text"
-              value={draftSettings.hero_badge}
-              onChange={(e) =>
-                setDraftSettings({
-                  ...draftSettings,
-                  hero_badge: e.target.value,
-                })
-              }
-              className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 font-mono text-xs text-white"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block font-mono text-[10px] uppercase text-white/55">
               Free Shipping Threshold (EGP)
             </label>
             <input

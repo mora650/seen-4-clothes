@@ -128,10 +128,6 @@ export default function HomePage() {
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className="w-full max-w-xl"
           >
-            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.22em] text-white/60 sm:mb-5 sm:text-[13px]">
-              CAIRO ATELIER · AUTUMN / WINTER
-            </p>
-
             <h1 className="font-display text-4xl font-normal leading-[1.08] tracking-[-0.02em] text-white sm:text-6xl lg:text-[4.85rem]">
               <span className="block">Drip in</span>
               <span className="block italic text-chrome">Every Fit.</span>
