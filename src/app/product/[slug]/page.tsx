@@ -248,11 +248,14 @@ export default function ProductDetailPage() {
             </span>
             {savedEgp > 0 && (
               <>
-                <span className="font-sans text-base tabular-nums text-white/40 line-through">
+                <span className="font-sans text-base tabular-nums text-white/38 line-through">
                   {formatEGP(product.price_egp, "en")}
                 </span>
-                <span className="inline-flex items-center rounded-full border border-white/15 bg-gradient-to-br from-[#e11d48] via-[#be123c] to-[#9f1239] px-3 py-1 font-sans text-xs font-bold tabular-nums leading-none text-white shadow-[0_4px_14px_rgba(190,18,60,0.38)]">
-                  -{discountPct}% OFF
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ff3355]/30 bg-[#ff3355]/[0.12] px-3 py-1 font-sans text-xs font-semibold tabular-nums leading-none text-[#ff6b85]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#ff3355]" />
+                  <span>
+                    Save {formatEGP(savedEgp, "en")} ({discountPct}%)
+                  </span>
                 </span>
               </>
             )}

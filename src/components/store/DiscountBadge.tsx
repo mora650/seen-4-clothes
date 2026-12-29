@@ -10,8 +10,8 @@ interface DiscountBadgeProps {
 }
 
 /**
- * Sleek Luxury Crimson-Ruby Pill Discount Badge (`-17%`)
- * Uses clean sans-serif tabular numerals (zero slashed zeros) for crisp legibility.
+ * Haute-Couture Frosted Obsidian Glass & Ruby-Jewel Discount Pill (`● 17% OFF`)
+ * Specular rim + subtle glowing ruby dot — never clashes with garment colors.
  */
 export function DiscountBadge({
   discountPct,
@@ -19,17 +19,19 @@ export function DiscountBadge({
   size = "sm",
   className = "",
 }: DiscountBadgeProps) {
+  const posClass = className.includes("absolute") ? "" : "relative";
+
   if (discountPct > 0) {
     const isMd = size === "md";
-    const posClass = className.includes("absolute") ? "" : "relative";
     return (
       <span
-        className={`${posClass} inline-flex items-center justify-center overflow-hidden rounded-full border border-white/20 bg-gradient-to-br from-[#e11d48] via-[#be123c] to-[#9f1239] font-sans font-bold tabular-nums leading-none tracking-[-0.01em] text-white shadow-[0_6px_18px_rgba(190,18,60,0.45),0_2px_6px_rgba(0,0,0,0.5)] ${
-          isMd ? "px-3.5 py-1.5 text-[13px]" : "px-2.5 py-1 text-xs"
+        className={`${posClass} inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-[#08080c]/82 font-sans font-bold uppercase tabular-nums leading-none tracking-[0.06em] text-white ring-1 ring-white/18 backdrop-blur-xl shadow-[0_8px_22px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.22)] ${
+          isMd ? "px-3.5 py-1.5 text-xs" : "px-2.5 py-1.5 text-[11px]"
         } ${className}`}
       >
-        <span className="pointer-events-none absolute inset-y-0 -left-full w-2/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-[320%]" />
-        <span className="relative">-{discountPct}%</span>
+        <span className="pointer-events-none absolute inset-y-0 -left-full w-2/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-[320%]" />
+        <span className="relative h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff3355] shadow-[0_0_8px_rgba(255,51,85,0.95)]" />
+        <span className="relative">{discountPct}% OFF</span>
       </span>
     );
   }
@@ -37,9 +39,10 @@ export function DiscountBadge({
   if (isNew) {
     return (
       <span
-        className={`inline-flex items-center justify-center rounded-full border border-white/20 bg-black/75 px-3 py-1 font-sans text-[10px] font-semibold uppercase leading-none tracking-[0.14em] text-white shadow-[0_4px_14px_rgba(0,0,0,0.45)] backdrop-blur-md ${className}`}
+        className={`${posClass} inline-flex items-center gap-1.5 rounded-full bg-[#08080c]/80 px-2.5 py-1.5 font-sans text-[10px] font-bold uppercase leading-none tracking-[0.14em] text-white/95 ring-1 ring-white/18 backdrop-blur-xl shadow-[0_6px_18px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.2)] ${className}`}
       >
-        NEW
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white/90" />
+        <span>NEW</span>
       </span>
     );
   }
