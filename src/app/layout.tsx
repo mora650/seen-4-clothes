@@ -28,6 +28,28 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://seen-4-clothes.vercel.app"
+).replace(/\/+$/, "");
+
+const STORE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "ClothingStore",
+  name: "SEEN 4 Clothes",
+  alternateName: ["SEEN Men's Wear", "seenfor.eg", "سين للملابس"],
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo-original.jpg`,
+  image: `${SITE_URL}/logo-original.jpg`,
+  telephone: "+201113620712",
+  priceRange: "EGP",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Cairo & Giza",
+    addressCountry: "EG",
+  },
+  sameAs: ["https://www.instagram.com/seenfor.eg/"],
+};
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -36,6 +58,20 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -49,8 +85,11 @@ export const metadata: Metadata = {
     "SEEN 4 clothes — Curated heavyweight menswear & streetwear across 4 Cairo & Giza showrooms. Express delivery in Cairo & Giza.",
   keywords: [
     "SEEN 4 clothes",
-    "SEEN Men's Wear",
     "seenfor.eg",
+    "SEEN Men's Wear",
+    "seen clothes egypt",
+    "سين للملابس",
+    "سين للملابس الرجالي",
     "Egyptian streetwear",
     "Cairo menswear",
     "Heliopolis menswear",
@@ -63,6 +102,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_EG",
     siteName: "SEEN 4 Clothes",
+    url: SITE_URL,
     images: [
       {
         url: "/logo-original.jpg",
@@ -87,6 +127,10 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-[#050507] text-white antialiased selection:bg-white selection:text-black">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(STORE_JSON_LD) }}
+        />
         <Providers>{children}</Providers>
       </body>
     </html>
