@@ -23,6 +23,7 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/client";
 import { normalizeEgyptianPhone } from "@/lib/utils";
+import { isAdminRoute } from "@/lib/admin-route";
 
 const STORAGE_KEY = "seenfor_eg_store_v3";
 export const ADMIN_PASSCODE_SESSION_KEY = "seen_admin_passcode";
@@ -98,6 +99,44 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     async function hydrate() {
       if (isSupabaseLive) {
+        const onAdmin =
+          typeof window !== "undefined" &&
+          isAdminRoute(window.location.pathname);
+
+        // Public storefront reads from Vercel CDN-cached /api/catalog (1 DB hit/min globally)
+        if (!onAdmin) {
+          try {
+            const res = await fetch("/api/catalog");
+            if (res.ok) {
+              const payload = (await res.json()) as {
+                live?: boolean;
+                categories?: Category[];
+                products?: Product[];
+                shippingRates?: ShippingRate[];
+                coupons?: Coupon[];
+                settings?: Partial<SiteSettings> | null;
+              };
+              if (payload.live) {
+                if (payload.categories?.length) setCategories(payload.categories);
+                if (payload.products?.length) setProducts(payload.products);
+                if (payload.shippingRates?.length)
+                  setShippingRates(payload.shippingRates);
+                if (payload.coupons?.length) setCoupons(payload.coupons);
+                if (payload.settings) {
+                  setSettings({
+                    ...INITIAL_SITE_SETTINGS,
+                    ...payload.settings,
+                  });
+                }
+                setIsHydrated(true);
+                return;
+              }
+            }
+          } catch {
+            // Fall through to direct Supabase hydration
+          }
+        }
+
         const supabase = getSupabaseBrowserClient();
         if (supabase) {
           try {

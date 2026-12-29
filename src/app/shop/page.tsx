@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, SlidersHorizontal, X } from "lucide-react";
@@ -11,6 +11,7 @@ import { formatEGP } from "@/lib/utils";
 import type { SizeOption } from "@/types/store";
 
 const SIZES: SizeOption[] = ["S", "M", "L", "XL", "XXL"];
+const PAGE_SIZE = 24;
 
 function ShopContent() {
   const searchParams = useSearchParams();
@@ -31,6 +32,19 @@ function ShopContent() {
     "newest"
   );
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [
+    selectedCategorySlug,
+    onlyNewDrop,
+    maxPrice,
+    selectedSize,
+    selectedColor,
+    searchQuery,
+    sortBy,
+  ]);
 
   const activeProducts = useMemo(
     () => products.filter((p) => p.is_active),
@@ -333,11 +347,27 @@ function ShopContent() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-x-3.5 gap-y-8 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-14">
-            {filteredProducts.map((product) => (
-              <TiltProductCard key={product.id} product={product} tone="dark" />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-2 gap-x-3.5 gap-y-8 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-14">
+              {filteredProducts.slice(0, visibleCount).map((product) => (
+                <TiltProductCard key={product.id} product={product} tone="dark" />
+              ))}
+            </div>
+
+            {visibleCount < filteredProducts.length && (
+              <div className="mt-14 text-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                  className="inline-flex items-center gap-2.5 rounded-[2px] border border-white/25 px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:border-white hover:bg-white hover:text-black sm:text-[13px]"
+                >
+                  Load More Pieces (
+                  {Math.min(visibleCount, filteredProducts.length)} /{" "}
+                  {filteredProducts.length})
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>
