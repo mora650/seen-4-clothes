@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -30,8 +30,16 @@ function AdminShell({
   onSignOut: () => void;
   adminEmail: string;
 }) {
-  const { products, orders, isSupabaseLive } = useStore();
+  const { products, orders, isSupabaseLive, refreshAdminOrders } = useStore();
   const [tab, setTab] = useState<AdminTab>("overview");
+  const [focusOrderId, setFocusOrderId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (tab === "overview" || tab === "orders") {
+      refreshAdminOrders();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
 
   const validOrders = orders.filter((o) => o.status !== "cancelled");
   const totalRevenue = validOrders.reduce((sum, o) => sum + o.total_egp, 0);
@@ -290,7 +298,10 @@ function AdminShell({
                   {orders.slice(0, 6).map((o) => (
                     <div
                       key={o.id}
-                      onClick={() => setTab("orders")}
+                      onClick={() => {
+                        setFocusOrderId(o.id);
+                        setTab("orders");
+                      }}
                       className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5 transition hover:border-white/25 hover:bg-white/[0.04]"
                     >
                       <div className="flex min-w-0 items-center gap-3">
@@ -358,7 +369,12 @@ function AdminShell({
         )}
 
         {tab === "products" && <AdminProductsTab />}
-        {tab === "orders" && <AdminOrdersTab />}
+        {tab === "orders" && (
+          <AdminOrdersTab
+            initialSelectedOrderId={focusOrderId}
+            onClearInitialOrder={() => setFocusOrderId(null)}
+          />
+        )}
         {tab === "cms" && <AdminCmsTab />}
       </main>
     </div>

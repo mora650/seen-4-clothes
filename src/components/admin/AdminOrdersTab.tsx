@@ -14,6 +14,7 @@ import {
   MessageCircle,
   Package,
   Printer,
+  RefreshCw,
   Save,
   Search,
   Send,
@@ -62,13 +63,62 @@ interface LightboxState {
   slug?: string;
 }
 
-export function AdminOrdersTab() {
-  const { orders, products, updateOrderStatus, settings, updateSettings } =
-    useStore();
+interface AdminOrdersTabProps {
+  initialSelectedOrderId?: string | null;
+  onClearInitialOrder?: () => void;
+}
+
+export function AdminOrdersTab({
+  initialSelectedOrderId,
+  onClearInitialOrder,
+}: AdminOrdersTabProps = {}) {
+  const {
+    orders,
+    products,
+    refreshAdminOrders,
+    updateOrderStatus,
+    settings,
+    updateSettings,
+  } = useStore();
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "all">("all");
   const [search, setSearch] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
+  const [syncingOrders, setSyncingOrders] = useState(false);
+
+  const handleRefreshOrders = async () => {
+    setSyncingOrders(true);
+    try {
+      await refreshAdminOrders();
+    } finally {
+      setSyncingOrders(false);
+    }
+  };
+
+  useEffect(() => {
+    refreshAdminOrders();
+    const onFocus = () => {
+      refreshAdminOrders();
+    };
+    window.addEventListener("focus", onFocus);
+    const interval = window.setInterval(() => {
+      refreshAdminOrders();
+    }, 20_000);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.clearInterval(interval);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!initialSelectedOrderId) return;
+    const found = orders.find((o) => o.id === initialSelectedOrderId);
+    if (found) {
+      setSelectedOrder(found);
+      onClearInitialOrder?.();
+    }
+  }, [initialSelectedOrderId, orders, onClearInitialOrder]);
 
   const [receiverInput, setReceiverInput] = useState(
     settings.order_receiver_whatsapp || settings.whatsapp_number || ""
@@ -287,7 +337,19 @@ export function AdminOrdersTab() {
           />
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleRefreshOrders}
+            disabled={syncingOrders}
+            title="Sync Live Orders Now"
+            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`h-3 w-3 ${syncingOrders ? "animate-spin" : ""}`}
+            />
+            Sync
+          </button>
           <button
             type="button"
             onClick={() => setStatusFilter("all")}
@@ -319,8 +381,186 @@ export function AdminOrdersTab() {
         </div>
       </div>
 
-      {/* Orders Table */}
-      <div className="no-print overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#0b0b10]">
+      {/* Mobile & Tablet Visual Order Cards (No Horizontal Scroll Needed) */}
+      <div className="no-print space-y-4 lg:hidden">
+        {filtered.length === 0 ? (
+          <div className="rounded-2xl border border-white/[0.08] bg-[#0b0b10] px-4 py-12 text-center font-mono text-xs text-white/45">
+            No orders in this filter yet. New customer orders appear here automatically.
+          </div>
+        ) : (
+          filtered.map((o) => (
+            <div
+              key={o.id}
+              className="rounded-2xl border border-white/[0.1] bg-[#0b0b10] p-4 space-y-3.5"
+            >
+              {/* Card Header: Order Code, Status, Total */}
+              <div className="flex items-start justify-between gap-2 border-b border-white/[0.07] pb-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-sm font-bold text-white">
+                      {o.order_code}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${STATUS_COLORS[o.status]}`}
+                    >
+                      {STATUS_LABELS[o.status]}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs font-semibold text-white">
+                    {o.customer_name}{" "}
+                    <span className="font-mono font-normal text-white/55">
+                      · {o.customer_phone}
+                    </span>
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-white/55">
+                    {o.governorate_name} — {o.city_area}
+                  </p>
+                </div>
+                <div className="text-end shrink-0">
+                  <p className="font-mono text-sm font-bold text-white">
+                    {formatEGP(o.total_egp)}
+                  </p>
+                  <p className="font-mono text-[10px] uppercase text-white/55">
+                    {o.payment_method.replace("_", " ")}
+                  </p>
+                  {o.payment_receipt_url && (
+                    <button
+                      type="button"
+                      onClick={() => openReceiptLightbox(o)}
+                      className="mt-1 inline-flex items-center gap-1 rounded-md border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300"
+                    >
+                      <Maximize2 className="h-2.5 w-2.5" />
+                      Receipt
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Prominent Ordered Product Photos */}
+              <div className="space-y-2.5">
+                {o.items.map((item) => {
+                  const media = resolveOrderItemMedia(item);
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex items-start gap-3 rounded-xl border border-white/[0.08] bg-black/50 p-2.5"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => openItemLightbox(item)}
+                        disabled={!media.primaryImage}
+                        className="group relative h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-white/20 bg-black"
+                      >
+                        {media.primaryImage ? (
+                          <>
+                            <Image
+                              src={media.primaryImage}
+                              alt={item.product_name}
+                              fill
+                              sizes="80px"
+                              className="object-cover"
+                            />
+                            <span className="absolute bottom-1 end-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/80 text-white">
+                              <Maximize2 className="h-2.5 w-2.5" />
+                            </span>
+                          </>
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-white/30">
+                            <Package className="h-5 w-5" />
+                          </div>
+                        )}
+                      </button>
+
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold leading-snug text-white">
+                          {item.product_name}
+                        </p>
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                            SIZE: {item.size}
+                          </span>
+                          <span className="rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-white/80">
+                            {item.color_name}
+                          </span>
+                          <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+                            ×{item.quantity}
+                          </span>
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center gap-3">
+                          {media.primaryImage && (
+                            <button
+                              type="button"
+                              onClick={() => openItemLightbox(item)}
+                              className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-sky-300"
+                            >
+                              <Maximize2 className="h-3 w-3" />
+                              View Photo
+                            </button>
+                          )}
+                          {media.slug && (
+                            <Link
+                              href={`/product/${media.slug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-white/60"
+                            >
+                              Store <ExternalLink className="h-3 w-3" />
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {o.status === "pending" && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleStatusChange(o.id, "confirmed")}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-black uppercase text-black"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleStatusChange(o.id, "cancelled")}
+                      className="inline-flex items-center justify-center gap-1 rounded-xl bg-red-500/15 px-3 py-2 text-xs font-bold text-red-300"
+                    >
+                      <XCircle className="h-3.5 w-3.5" />
+                      Reject
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrder(o)}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/20 px-3 py-2 text-xs font-bold text-white"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  Review &amp; Slip
+                </button>
+                <a
+                  href={buildCustomerFollowUpWhatsApp(o)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-xl border border-emerald-500/35 p-2 text-emerald-400"
+                  title="WhatsApp Customer"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Orders Table */}
+      <div className="no-print hidden overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#0b0b10] lg:block">
         <table className="w-full text-start text-xs">
           <thead className="border-b border-white/[0.08] bg-white/[0.02] font-mono text-[10px] uppercase tracking-wider text-white/50">
             <tr>
@@ -365,7 +605,7 @@ export function AdminOrdersTab() {
                       </p>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-3">
                         <div className="flex items-center gap-1.5">
                           {o.items.slice(0, 3).map((item) => {
                             const media = resolveOrderItemMedia(item);
@@ -374,23 +614,28 @@ export function AdminOrdersTab() {
                                 key={item.id}
                                 type="button"
                                 onClick={() => openItemLightbox(item)}
-                                title={`Click to zoom: ${item.product_name} (${item.size} / ${item.color_name})`}
-                                className="group relative h-14 w-11 shrink-0 overflow-hidden rounded-lg border border-white/15 bg-black/60 transition hover:border-white"
+                                title={`Click to zoom HD: ${item.product_name} (${item.size} / ${item.color_name})`}
+                                className="group relative h-20 w-16 shrink-0 overflow-hidden rounded-xl border border-white/20 bg-black/70 transition hover:border-white"
                               >
                                 {media.primaryImage ? (
-                                  <Image
-                                    src={media.primaryImage}
-                                    alt={item.product_name}
-                                    fill
-                                    sizes="48px"
-                                    className="object-cover transition duration-300 group-hover:scale-105"
-                                  />
+                                  <>
+                                    <Image
+                                      src={media.primaryImage}
+                                      alt={item.product_name}
+                                      fill
+                                      sizes="64px"
+                                      className="object-cover transition duration-300 group-hover:scale-105"
+                                    />
+                                    <span className="absolute start-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/75 text-white opacity-85 transition group-hover:bg-white group-hover:text-black">
+                                      <Maximize2 className="h-2.5 w-2.5" />
+                                    </span>
+                                  </>
                                 ) : (
                                   <div className="flex h-full w-full items-center justify-center text-white/30">
-                                    <Package className="h-4 w-4" />
+                                    <Package className="h-5 w-5" />
                                   </div>
                                 )}
-                                <span className="absolute bottom-0.5 end-0.5 rounded bg-black/85 px-1 font-mono text-[9px] font-bold text-white">
+                                <span className="absolute bottom-1 end-1 rounded bg-black/85 px-1.5 py-0.5 font-mono text-[9px] font-bold text-white">
                                   ×{item.quantity}
                                 </span>
                               </button>
@@ -400,23 +645,31 @@ export function AdminOrdersTab() {
                             <button
                               type="button"
                               onClick={() => setSelectedOrder(o)}
-                              className="flex h-14 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] font-mono text-[10px] font-bold text-white/75 hover:border-white hover:text-white"
+                              className="flex h-20 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] font-mono text-[10px] font-bold text-white/75 hover:border-white hover:text-white"
                             >
                               +{o.items.length - 3}
                             </button>
                           )}
                         </div>
                         {firstItem && (
-                          <div className="min-w-0 max-w-[170px]">
+                          <div className="min-w-0 max-w-[195px]">
                             <p className="truncate font-semibold text-white">
                               {firstItem.product_name}
                             </p>
-                            <p className="truncate font-mono text-[10px] text-white/55">
-                              {firstItem.size} · {firstItem.color_name}
+                            <p className="mt-0.5 truncate font-mono text-[10px] text-white/60">
+                              SIZE {firstItem.size} · {firstItem.color_name}
                               {o.items.length > 1
                                 ? ` · ${totalPieces} pcs`
                                 : ""}
                             </p>
+                            <button
+                              type="button"
+                              onClick={() => openItemLightbox(firstItem)}
+                              className="mt-1.5 inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-sky-300 transition hover:text-sky-200"
+                            >
+                              <Maximize2 className="h-2.5 w-2.5" />
+                              View Product Photo
+                            </button>
                           </div>
                         )}
                       </div>
