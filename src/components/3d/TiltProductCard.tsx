@@ -209,27 +209,22 @@ export function TiltProductCard({
           </div>
         </div>
 
-        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+        <div className="mt-1.5 flex items-baseline gap-2.5">
           <span
-            className={`font-mono text-sm font-semibold sm:text-[15px] ${
+            className={`font-sans text-sm font-semibold tabular-nums sm:text-[15px] ${
               isIvory ? "text-[#0b0b0d]" : "text-white"
             }`}
           >
             {formatEGP(effectivePrice, "en")}
           </span>
           {savedEgp > 0 && (
-            <>
-              <span
-                className={`font-mono text-xs line-through sm:text-sm ${
-                  isIvory ? "text-black/35" : "text-white/40"
-                }`}
-              >
-                {formatEGP(product.price_egp, "en")}
-              </span>
-              <span className="rounded-[2px] border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-tight text-white/80">
-                Save {formatEGP(savedEgp, "en")}
-              </span>
-            </>
+            <span
+              className={`font-sans text-xs tabular-nums line-through sm:text-sm ${
+                isIvory ? "text-black/35" : "text-white/40"
+              }`}
+            >
+              {formatEGP(product.price_egp, "en")}
+            </span>
           )}
         </div>
       </div>

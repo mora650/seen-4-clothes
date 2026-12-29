@@ -243,16 +243,16 @@ export default function ProductDetailPage() {
           </h1>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <span className="font-mono text-2xl font-bold text-white sm:text-3xl">
+            <span className="font-sans text-2xl font-bold tabular-nums text-white sm:text-3xl">
               {formatEGP(effectivePrice, "en")}
             </span>
             {savedEgp > 0 && (
               <>
-                <span className="font-mono text-base text-white/40 line-through">
+                <span className="font-sans text-base tabular-nums text-white/40 line-through">
                   {formatEGP(product.price_egp, "en")}
                 </span>
-                <span className="inline-flex items-center rounded-[3px] bg-gradient-to-b from-white to-[#d8dee9] px-2.5 py-1 font-mono text-xs font-extrabold tracking-tight text-[#050507] shadow-[0_4px_16px_rgba(255,255,255,0.12)]">
-                  SAVE {discountPct}% · {formatEGP(savedEgp, "en")}
+                <span className="inline-flex items-center rounded-full border border-white/15 bg-gradient-to-br from-[#e11d48] via-[#be123c] to-[#9f1239] px-3 py-1 font-sans text-xs font-bold tabular-nums leading-none text-white shadow-[0_4px_14px_rgba(190,18,60,0.38)]">
+                  -{discountPct}% OFF
                 </span>
               </>
             )}
