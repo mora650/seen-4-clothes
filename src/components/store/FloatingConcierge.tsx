@@ -4,12 +4,13 @@ import React from "react";
 import { usePathname } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
+import { isAdminRoute } from "@/lib/admin-route";
 
 export function FloatingConcierge() {
   const pathname = usePathname();
   const { settings } = useStore();
 
-  if (pathname?.startsWith("/admin")) return null;
+  if (isAdminRoute(pathname)) return null;
 
   const cleanNumber =
     settings.whatsapp_number.replace(/\D/g, "") || "201113620712";

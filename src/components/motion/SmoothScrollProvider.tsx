@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { isAdminRoute } from "@/lib/admin-route";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,8 +17,8 @@ export function SmoothScrollProvider({
   const pathname = usePathname();
 
   useEffect(() => {
-    // Keep native crisp scrolling inside /admin tables & modals
-    if (pathname?.startsWith("/admin")) return;
+    // Keep native crisp scrolling inside admin portal tables & modals
+    if (isAdminRoute(pathname)) return;
 
     const lenis = new Lenis({
       duration: 1.15,

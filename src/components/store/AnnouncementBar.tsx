@@ -1,12 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
+import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
+import { isAdminRoute } from "@/lib/admin-route";
 
 export function AnnouncementBar() {
+  const pathname = usePathname();
   const { settings } = useStore();
   const [dismissed, setDismissed] = useState(false);
+
+  if (isAdminRoute(pathname)) return null;
 
   const text = settings.announcement_en;
   if (!text || dismissed) return null;

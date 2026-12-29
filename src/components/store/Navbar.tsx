@@ -4,16 +4,17 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, ShieldCheck, ShoppingBag, X } from "lucide-react";
+import { Menu, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { BrandLogo } from "@/components/store/BrandLogo";
+import { isAdminRoute } from "@/lib/admin-route";
 
 export function Navbar() {
   const pathname = usePathname();
   const { itemCount, openCart } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  if (pathname?.startsWith("/admin")) {
+  if (isAdminRoute(pathname)) {
     return null;
   }
 
@@ -130,14 +131,6 @@ export function Navbar() {
                   className="border-b border-white/[0.06] pb-3.5 text-sm font-medium uppercase tracking-[0.18em] text-white/70"
                 >
                   Track Order
-                </Link>
-                <Link
-                  href="/admin"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-2 pt-2 font-mono text-xs uppercase tracking-widest text-white/50"
-                >
-                  <ShieldCheck className="h-4 w-4" />
-                  Admin Portal
                 </Link>
               </div>
             </motion.div>

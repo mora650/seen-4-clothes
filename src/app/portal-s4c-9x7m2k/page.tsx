@@ -148,7 +148,7 @@ function AdminShell({
                   {formatEGP(avgOrderValue)}
                 </p>
                 <p className="mt-1 text-[11px] text-white/45">
-                  Across Egypt COD & InstaPay
+                  Across Egypt COD &amp; InstaPay
                 </p>
               </div>
 
@@ -256,7 +256,7 @@ function AdminShell({
   );
 }
 
-export default function AdminPage() {
+export default function PrivateAdminPage() {
   return (
     <AdminAuthGate>
       {({ onSignOut, adminEmail }) => (

@@ -3,15 +3,16 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Instagram, MessageCircle, ShieldCheck } from "lucide-react";
+import { Instagram, MessageCircle } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { BrandLogo } from "@/components/store/BrandLogo";
+import { isAdminRoute } from "@/lib/admin-route";
 
 export function Footer() {
   const pathname = usePathname();
   const { settings } = useStore();
 
-  if (pathname?.startsWith("/admin")) {
+  if (isAdminRoute(pathname)) {
     return null;
   }
 
@@ -75,7 +76,7 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Delivery & Admin */}
+          {/* Delivery & Service */}
           <div>
             <h4 className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-white/45">
               Service
@@ -83,15 +84,7 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-white/65">
               <li>Cairo &amp; Giza Express Delivery</li>
               <li>Cash on Delivery · InstaPay · Vodafone Cash</li>
-              <li className="pt-2">
-                <Link
-                  href="/admin"
-                  className="inline-flex items-center gap-2 font-mono text-xs text-white/45 transition hover:text-white"
-                >
-                  <ShieldCheck className="h-4 w-4" />
-                  Admin Portal
-                </Link>
-              </li>
+              <li>Same-Day Dispatch Across 4 Branches</li>
             </ul>
           </div>
         </div>
