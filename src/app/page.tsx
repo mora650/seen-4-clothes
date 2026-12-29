@@ -70,7 +70,7 @@ export default function HomePage() {
     .filter((p) =>
       activeCategoryTab === "all" ? true : p.category_id === activeCategoryTab
     )
-    .slice(0, 6);
+    .slice(0, 9);
 
   const currentLook = INITIAL_LOOKBOOK[activeSlideIdx];
   const selectedHotspot = currentLook.hotspots.find(
@@ -216,7 +216,7 @@ export default function HomePage() {
               href="/shop"
               className="inline-flex items-center gap-2.5 rounded-[2px] border border-white/25 px-8 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:border-white hover:bg-white hover:text-black sm:text-[13px]"
             >
-              <span>View Full Collection</span>
+              <span>View Full Collection ({activeProducts.length} Pieces)</span>
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>

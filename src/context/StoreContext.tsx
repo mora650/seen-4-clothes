@@ -24,7 +24,7 @@ import {
 } from "@/lib/supabase/client";
 import { normalizeEgyptianPhone } from "@/lib/utils";
 
-const STORAGE_KEY = "seenfor_eg_store_v2";
+const STORAGE_KEY = "seenfor_eg_store_v3";
 export const ADMIN_PASSCODE_SESSION_KEY = "seen_admin_passcode";
 
 function getStoredAdminPasscode(): string | null {
@@ -107,8 +107,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
                 supabase
                   .from("seen_products")
                   .select("*")
-                  .order("created_at", { ascending: false }),
-                supabase.from("seen_product_variants").select("*"),
+                  .order("created_at", { ascending: false })
+                  .limit(1000),
+                supabase.from("seen_product_variants").select("*").limit(5000),
                 supabase.from("seen_shipping_rates").select("*"),
                 supabase.from("seen_coupons").select("*"),
                 supabase.from("seen_site_settings").select("*"),
