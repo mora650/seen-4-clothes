@@ -9,6 +9,7 @@ import type { Product, SizeOption } from "@/types/store";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
 import { formatEGP } from "@/lib/utils";
+import { DiscountBadge } from "@/components/store/DiscountBadge";
 
 const SIZES: SizeOption[] = ["S", "M", "L", "XL", "XXL"];
 
@@ -30,13 +31,12 @@ export function TiltProductCard({
   const isIvory = tone === "ivory";
 
   const effectivePrice = product.sale_price_egp ?? product.price_egp;
-  const discountPct =
+  const savedEgp =
     product.sale_price_egp && product.sale_price_egp < product.price_egp
-      ? Math.round(
-          ((product.price_egp - product.sale_price_egp) / product.price_egp) *
-            100
-        )
+      ? product.price_egp - product.sale_price_egp
       : 0;
+  const discountPct =
+    savedEgp > 0 ? Math.round((savedEgp / product.price_egp) * 100) : 0;
 
   const uniqueColors = Array.from(
     new Map(
@@ -143,12 +143,12 @@ export function TiltProductCard({
             />
           )}
 
-          {/* Single Understated Architectural Tag */}
-          {(discountPct > 0 || product.is_new_drop) && (
-            <span className="absolute start-3 top-3 z-10 rounded-[2px] border border-white/15 bg-black/80 px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-white backdrop-blur-sm">
-              {discountPct > 0 ? `-${discountPct}%` : "NEW"}
-            </span>
-          )}
+          {/* Couture Split Obsidian & Liquid-Platinum Discount Tag */}
+          <DiscountBadge
+            discountPct={discountPct}
+            isNew={product.is_new_drop}
+            className="absolute start-3 top-3 z-10"
+          />
 
           {/* Couture Hover Quick-Add Size Strip */}
           <div className="absolute inset-x-3 bottom-3 z-20 translate-y-3 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
@@ -209,16 +209,16 @@ export function TiltProductCard({
           </div>
         </div>
 
-        <div className="mt-1.5 flex items-baseline gap-2.5">
+        <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <span
             className={`font-mono text-sm font-semibold sm:text-[15px] ${
-              isIvory ? "text-[#0b0b0d]" : "text-white/90"
+              isIvory ? "text-[#0b0b0d]" : "text-white"
             }`}
           >
             {formatEGP(effectivePrice, "en")}
           </span>
-          {product.sale_price_egp &&
-            product.sale_price_egp < product.price_egp && (
+          {savedEgp > 0 && (
+            <>
               <span
                 className={`font-mono text-xs line-through sm:text-sm ${
                   isIvory ? "text-black/35" : "text-white/40"
@@ -226,7 +226,11 @@ export function TiltProductCard({
               >
                 {formatEGP(product.price_egp, "en")}
               </span>
-            )}
+              <span className="rounded-[2px] border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-tight text-white/80">
+                Save {formatEGP(savedEgp, "en")}
+              </span>
+            </>
+          )}
         </div>
       </div>
     </motion.div>

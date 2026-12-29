@@ -20,6 +20,7 @@ import { useStore } from "@/context/StoreContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
 import { TiltProductCard } from "@/components/3d/TiltProductCard";
+import { DiscountBadge } from "@/components/store/DiscountBadge";
 import { formatEGP } from "@/lib/utils";
 import type { SizeOption } from "@/types/store";
 
@@ -87,6 +88,12 @@ export default function ProductDetailPage() {
     ) || product.variants.find((v) => v.size === selectedSize);
 
   const effectivePrice = product.sale_price_egp ?? product.price_egp;
+  const savedEgp =
+    product.sale_price_egp && product.sale_price_egp < product.price_egp
+      ? product.price_egp - product.sale_price_egp
+      : 0;
+  const discountPct =
+    savedEgp > 0 ? Math.round((savedEgp / product.price_egp) * 100) : 0;
   const stockCount = activeVariant?.stock ?? 0;
 
   const relatedProducts = products
@@ -163,6 +170,14 @@ export default function ProductDetailPage() {
               )}
             </div>
 
+            {/* Top-Left Couture Discount Badge */}
+            <DiscountBadge
+              discountPct={discountPct}
+              isNew={product.is_new_drop}
+              size="md"
+              className="absolute start-4 top-4 z-10"
+            />
+
             {/* Gallery Action Pills */}
             <div className="absolute end-4 top-4 z-10 flex gap-2">
               <button
@@ -227,16 +242,20 @@ export default function ProductDetailPage() {
             {product.name_en}
           </h1>
 
-          <div className="mt-4 flex items-baseline gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <span className="font-mono text-2xl font-bold text-white sm:text-3xl">
               {formatEGP(effectivePrice, "en")}
             </span>
-            {product.sale_price_egp &&
-              product.sale_price_egp < product.price_egp && (
+            {savedEgp > 0 && (
+              <>
                 <span className="font-mono text-base text-white/40 line-through">
                   {formatEGP(product.price_egp, "en")}
                 </span>
-              )}
+                <span className="inline-flex items-center rounded-[3px] bg-gradient-to-b from-white to-[#d8dee9] px-2.5 py-1 font-mono text-xs font-extrabold tracking-tight text-[#050507] shadow-[0_4px_16px_rgba(255,255,255,0.12)]">
+                  SAVE {discountPct}% · {formatEGP(savedEgp, "en")}
+                </span>
+              </>
+            )}
           </div>
 
           <p className="mt-5 text-base leading-relaxed text-white/75">

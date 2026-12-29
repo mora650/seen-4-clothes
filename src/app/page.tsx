@@ -10,6 +10,7 @@ import { ArrowUpRight, Plus, ShoppingBag, X } from "lucide-react";
 import { HeroCanvasWrapper } from "@/components/3d/HeroCanvasWrapper";
 import { TiltProductCard } from "@/components/3d/TiltProductCard";
 import { ShowroomsSection } from "@/components/store/ShowroomsSection";
+import { DiscountBadge } from "@/components/store/DiscountBadge";
 import { useStore } from "@/context/StoreContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { useCart } from "@/context/CartContext";
@@ -79,6 +80,15 @@ export default function HomePage() {
   const hotspotProduct = selectedHotspot
     ? activeProducts.find((p) => p.slug === selectedHotspot.product_slug)
     : null;
+  const hotspotSavedEgp =
+    hotspotProduct?.sale_price_egp &&
+    hotspotProduct.sale_price_egp < hotspotProduct.price_egp
+      ? hotspotProduct.price_egp - hotspotProduct.sale_price_egp
+      : 0;
+  const hotspotDiscountPct =
+    hotspotProduct && hotspotSavedEgp > 0
+      ? Math.round((hotspotSavedEgp / hotspotProduct.price_egp) * 100)
+      : 0;
 
   const handleQuickAddProduct = (prod: (typeof activeProducts)[number]) => {
     const variant =
@@ -338,6 +348,11 @@ export default function HomePage() {
                           className="object-cover"
                         />
                       )}
+                      <DiscountBadge
+                        discountPct={hotspotDiscountPct}
+                        isNew={hotspotProduct.is_new_drop}
+                        className="absolute start-3 top-3 z-10"
+                      />
                     </div>
 
                     <h3 className="font-display text-2xl font-normal text-white sm:text-3xl">
