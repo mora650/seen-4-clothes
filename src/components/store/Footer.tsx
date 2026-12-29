@@ -24,7 +24,7 @@ export function Footer() {
           <div>
             <BrandLogo size="md" />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">
-              Modern men&apos;s streetwear across Heliopolis, Mohandessin, Shubra &amp; Sheikh Zayed.
+              SEEN 4 Clothes (SEEN-4) — Official menswear &amp; streetwear atelier across Heliopolis, Mohandessin, Shubra &amp; Sheikh Zayed.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <a
@@ -91,7 +91,7 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] pt-6 text-xs text-white/45 sm:flex-row">
           <p>
-            © {new Date().getFullYear()} SEEN 4 Clothes (@{settings.instagram_handle})
+            © {new Date().getFullYear()} SEEN 4 Clothes Official Website (@{settings.instagram_handle})
           </p>
           <p className="font-mono text-xs uppercase tracking-widest">
             CAIRO &amp; GIZA, EGYPT

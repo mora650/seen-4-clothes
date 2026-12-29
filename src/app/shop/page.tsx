@@ -17,6 +17,7 @@ function ShopContent() {
   const searchParams = useSearchParams();
   const initialCategorySlug = searchParams.get("category") || "all";
   const initialDrop = searchParams.get("drop") === "new";
+  const initialQuery = searchParams.get("q") || "";
 
   const { products, categories } = useStore();
   const { locale, t } = useLanguage();
@@ -27,7 +28,7 @@ function ShopContent() {
   const [selectedColor, setSelectedColor] = useState<string>("all");
   const [maxPrice, setMaxPrice] = useState<number>(3500);
   const [onlyNewDrop, setOnlyNewDrop] = useState<boolean>(initialDrop);
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
   const [sortBy, setSortBy] = useState<"newest" | "price-asc" | "price-desc">(
     "newest"
   );

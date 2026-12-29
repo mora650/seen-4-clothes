@@ -80,6 +80,9 @@ export default function HomePage() {
             className="w-full max-w-xl"
           >
             <h1 className="font-display text-4xl font-normal leading-[1.08] tracking-[-0.02em] text-white sm:text-6xl lg:text-[4.85rem]">
+              <span className="sr-only">
+                SEEN 4 Clothes (SEEN-4 / @seenfor.eg) Official Website —{" "}
+              </span>
               <span className="block">Drip in</span>
               <span className="block italic text-chrome">Every Fit.</span>
             </h1>

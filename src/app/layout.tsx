@@ -5,6 +5,8 @@ import {
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import { Providers } from "@/components/Providers";
+import { SEEN_BRANCHES } from "@/lib/seed-data";
+import { SITE_URL } from "@/lib/seo-catalog";
 import "./globals.css";
 
 const bodoni = Bodoni_Moda({
@@ -28,26 +30,74 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://seen-4-clothes.vercel.app"
-).replace(/\/+$/, "");
-
 const STORE_JSON_LD = {
   "@context": "https://schema.org",
-  "@type": "ClothingStore",
-  name: "SEEN 4 Clothes",
-  alternateName: ["SEEN Men's Wear", "seenfor.eg", "سين للملابس"],
-  url: SITE_URL,
-  logo: `${SITE_URL}/logo-original.jpg`,
-  image: `${SITE_URL}/logo-original.jpg`,
-  telephone: "+201113620712",
-  priceRange: "EGP",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Cairo & Giza",
-    addressCountry: "EG",
-  },
-  sameAs: ["https://www.instagram.com/seenfor.eg/"],
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "SEEN 4 Clothes",
+      alternateName: [
+        "SEEN-4 Clothes",
+        "SEEN-4 Clothes Website",
+        "SEEN 4 Clothes Official Website",
+        "SEEN Men's Wear",
+        "seenfor.eg",
+        "سين للملابس",
+      ],
+      url: SITE_URL,
+      inLanguage: "en-EG",
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${SITE_URL}/shop?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@type": "ClothingStore",
+      "@id": `${SITE_URL}/#organization`,
+      name: "SEEN 4 Clothes",
+      alternateName: [
+        "SEEN-4 Clothes",
+        "SEEN Men's Wear",
+        "seenfor.eg",
+        "سين للملابس الرجالي",
+      ],
+      url: SITE_URL,
+      logo: `${SITE_URL}/logo-original.jpg`,
+      image: `${SITE_URL}/logo-original.jpg`,
+      telephone: "+201113620712",
+      priceRange: "EGP 550 - EGP 2500",
+      currenciesAccepted: "EGP",
+      paymentAccepted: "Cash on Delivery, InstaPay, Vodafone Cash",
+      openingHours: "Mo-Su 12:00-23:59",
+      areaServed: {
+        "@type": "Country",
+        name: "Egypt",
+      },
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Cairo & Giza",
+        addressCountry: "EG",
+      },
+      sameAs: ["https://www.instagram.com/seenfor.eg/"],
+      department: SEEN_BRANCHES.map((branch) => ({
+        "@type": "ClothingStore",
+        name: `SEEN 4 Clothes — ${branch.name_en}`,
+        telephone: "+201113620712",
+        openingHours: "Mo-Su 12:00-23:59",
+        hasMap: branch.maps_url,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: branch.address_en,
+          addressLocality: branch.id.includes("zayed")
+            ? "Sheikh Zayed, Giza"
+            : "Cairo",
+          addressCountry: "EG",
+        },
+      })),
+    },
+  ],
 };
 
 export const viewport: Viewport = {
@@ -59,6 +109,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: "SEEN 4 Clothes",
   alternates: {
     canonical: "/",
   },
@@ -78,27 +129,36 @@ export const metadata: Metadata = {
     title: "SEEN 4 Clothes",
   },
   title: {
-    default: "SEEN 4 Clothes (@seenfor.eg) — Cairo Menswear Atelier",
-    template: "%s | SEEN 4 Clothes",
+    default:
+      "SEEN 4 Clothes Official Website (@seenfor.eg) | SEEN-4 Men's Streetwear Egypt",
+    template: "%s | SEEN 4 Clothes (@seenfor.eg)",
   },
   description:
-    "SEEN 4 clothes — Curated heavyweight menswear & streetwear across 4 Cairo & Giza showrooms. Express delivery in Cairo & Giza.",
+    "Official SEEN 4 Clothes (SEEN-4 / @seenfor.eg) website — Shop heavyweight men's streetwear, oversized hoodies, graphic tees, parachute cargos & tracksuit sets in Egypt. Visit our 4 Cairo & Giza showrooms (Heliopolis, Mohandessin, Shubra, Sheikh Zayed) or order online nationwide.",
   keywords: [
+    "SEEN-4 clothes",
+    "SEEN-4 clothes website",
     "SEEN 4 clothes",
+    "SEEN 4 clothes website",
+    "seen 4 clothes egypt",
+    "seen4clothes",
     "seenfor.eg",
     "SEEN Men's Wear",
-    "seen clothes egypt",
+    "SEEN Men's Wear Egypt",
+    "seen clothes cairo",
     "سين للملابس",
     "سين للملابس الرجالي",
-    "Egyptian streetwear",
-    "Cairo menswear",
-    "Heliopolis menswear",
-    "Sheikh Zayed streetwear",
+    "براند سين للملابس",
+    "Egyptian streetwear brand",
+    "Cairo menswear showrooms",
+    "oversized hoodies Egypt",
+    "mens tracksuits Egypt",
   ],
   openGraph: {
-    title: "SEEN 4 Clothes (@seenfor.eg) — Cairo Menswear Atelier",
+    title:
+      "SEEN 4 Clothes Official Website (@seenfor.eg) | SEEN-4 Men's Streetwear Egypt",
     description:
-      "DRIP IN EVERY FIT. Curated heavyweight streetwear across 4 Cairo & Giza showrooms.",
+      "DRIP IN EVERY FIT. Curated heavyweight streetwear across 4 Cairo & Giza showrooms — Heliopolis, Mohandessin, Shubra & Sheikh Zayed.",
     type: "website",
     locale: "en_EG",
     siteName: "SEEN 4 Clothes",
@@ -111,6 +171,13 @@ export const metadata: Metadata = {
         alt: "SEEN 4 clothes Official Logo",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SEEN 4 Clothes Official Website (@seenfor.eg)",
+    description:
+      "DRIP IN EVERY FIT. Heavyweight Egyptian menswear across 4 Cairo & Giza showrooms.",
+    images: ["/logo-original.jpg"],
   },
 };
 
