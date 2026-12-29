@@ -409,11 +409,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (isSupabaseLive) {
       const supabase = getSupabaseBrowserClient();
       if (supabase) {
-        const { data } = await supabase.rpc("seen_track_customer_order", {
+        const { data, error } = await supabase.rpc("seen_track_customer_order", {
           p_order_code: cleanCode,
           p_phone: cleanPhone,
         });
-        if (data) return data as Order;
+        if (!error) return (data as Order) || null;
       }
     }
 

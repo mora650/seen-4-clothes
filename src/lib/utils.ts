@@ -112,18 +112,28 @@ export function buildWhatsAppOrderUrl(
   return `https://wa.me/${cleanReceiver}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
+export function buildCustomerTrackUrl(order: Pick<Order, "order_code" | "customer_phone">): string {
+  const siteBase = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://seen-4-clothes.vercel.app"
+  ).replace(/\/+$/, "");
+  return `${siteBase}/track?code=${encodeURIComponent(order.order_code)}&phone=${encodeURIComponent(order.customer_phone)}`;
+}
+
 export function buildCustomerFollowUpWhatsApp(order: Order): string {
   const intlPhone = toWhatsAppIntlPhone(order.customer_phone);
+  const trackUrl = buildCustomerTrackUrl(order);
 
   let message: string;
   if (order.status === "confirmed") {
-    message = `Hello ${order.customer_name},\nGreat news from SEEN 4 clothes (@seenfor.eg)! Your order ${order.order_code} has been REVIEWED & APPROVED.\nWe are preparing your pieces for delivery to ${order.governorate_name} (${order.city_area}).\nTotal: ${formatEGP(order.total_egp, "en")}`;
+    message = `Hello ${order.customer_name},\nGreat news from SEEN 4 clothes (@seenfor.eg)! Your order ${order.order_code} has been APPROVED & is being prepared.\nDelivery to: ${order.governorate_name} (${order.city_area})\nTotal: ${formatEGP(order.total_egp, "en")}\n\nTrack your order live:\n${trackUrl}`;
   } else if (order.status === "shipped") {
-    message = `Hello ${order.customer_name},\nYour SEEN 4 clothes (@seenfor.eg) order ${order.order_code} is now OUT FOR DELIVERY to ${order.governorate_name} (${order.city_area}).\nTotal Due: ${formatEGP(order.total_egp, "en")}`;
+    message = `Hello ${order.customer_name},\nYour SEEN 4 clothes (@seenfor.eg) order ${order.order_code} is now SHIPPED & OUT FOR DELIVERY to ${order.governorate_name} (${order.city_area}).\nTotal Due: ${formatEGP(order.total_egp, "en")}\n\nTrack your order live:\n${trackUrl}`;
+  } else if (order.status === "delivered") {
+    message = `Hello ${order.customer_name},\nYour SEEN 4 clothes (@seenfor.eg) order ${order.order_code} has been marked DELIVERED. Thank you for wearing SEEN!\n\nOrder summary:\n${trackUrl}`;
   } else if (order.status === "cancelled") {
-    message = `Hello ${order.customer_name},\nThis is SEEN 4 clothes (@seenfor.eg) regarding order ${order.order_code}. Your order has been cancelled. Reply here if you need any assistance.`;
+    message = `Hello ${order.customer_name},\nThis is SEEN 4 clothes (@seenfor.eg) regarding order ${order.order_code}. Your order has been CANCELLED. Reply here if you need any assistance or would like to place a new order.`;
   } else {
-    message = `Hello ${order.customer_name},\nThis is SEEN 4 clothes (@seenfor.eg) regarding your order ${order.order_code}.\nCurrent Status: ${order.status === "pending" ? "PENDING REVIEW" : order.status.toUpperCase()}\nTotal: ${formatEGP(order.total_egp, "en")}`;
+    message = `Hello ${order.customer_name},\nThis is SEEN 4 clothes (@seenfor.eg) regarding your order ${order.order_code}.\nCurrent Status: PENDING REVIEW\nTotal: ${formatEGP(order.total_egp, "en")}\n\nTrack your order live:\n${trackUrl}`;
   }
 
   return `https://wa.me/${intlPhone}?text=${encodeURIComponent(message)}`;

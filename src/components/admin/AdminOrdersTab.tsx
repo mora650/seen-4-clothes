@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Copy,
   ExternalLink,
   Eye,
   Maximize2,
@@ -18,6 +19,7 @@ import {
   Save,
   Search,
   Send,
+  Truck,
   X,
   XCircle,
 } from "lucide-react";
@@ -25,6 +27,7 @@ import { useStore } from "@/context/StoreContext";
 import { BrandLogo } from "@/components/store/BrandLogo";
 import {
   buildCustomerFollowUpWhatsApp,
+  buildCustomerTrackUrl,
   buildWhatsAppOrderUrl,
   formatEGP,
   toWhatsAppIntlPhone,
@@ -40,11 +43,19 @@ const STATUSES: OrderStatus[] = [
 ];
 
 const STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: "Pending Review",
-  confirmed: "Approved",
-  shipped: "Shipped",
-  delivered: "Delivered",
-  cancelled: "Rejected / Cancelled",
+  pending: "1. Pending Review",
+  confirmed: "2. Approved & Preparing",
+  shipped: "3. Shipped / Out for Delivery",
+  delivered: "4. Delivered",
+  cancelled: "✕ Cancelled",
+};
+
+const NEXT_STAGE_MAP: Partial<
+  Record<OrderStatus, { next: OrderStatus; label: string }>
+> = {
+  pending: { next: "confirmed", label: "Approve" },
+  confirmed: { next: "shipped", label: "Mark Shipped" },
+  shipped: { next: "delivered", label: "Mark Delivered" },
 };
 
 const STATUS_COLORS: Record<OrderStatus, string> = {
@@ -85,6 +96,32 @@ export function AdminOrdersTab({
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
   const [syncingOrders, setSyncingOrders] = useState(false);
+  const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
+  const [copiedTrackId, setCopiedTrackId] = useState<string | null>(null);
+
+  const handleCopyTrackLink = async (order: Order) => {
+    try {
+      await navigator.clipboard.writeText(buildCustomerTrackUrl(order));
+      setCopiedTrackId(order.id);
+      setTimeout(() => setCopiedTrackId(null), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const handleCancelOrderClick = async (order: Order) => {
+    if (order.status === "cancelled") return;
+    // Require a quick 2nd confirmation tap when cancelling an already-approved/shipped/delivered order
+    if (order.status !== "pending" && confirmCancelId !== order.id) {
+      setConfirmCancelId(order.id);
+      setTimeout(() => {
+        setConfirmCancelId((curr) => (curr === order.id ? null : curr));
+      }, 5000);
+      return;
+    }
+    setConfirmCancelId(null);
+    await handleStatusChange(order.id, "cancelled");
+  };
 
   const handleRefreshOrders = async () => {
     setSyncingOrders(true);
@@ -514,27 +551,89 @@ export function AdminOrdersTab({
                 })}
               </div>
 
+              {/* Live Customer Track Stage Controller (Mobile Card) */}
+              <div className="rounded-xl border border-white/[0.08] bg-black/50 p-3 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-white/60">
+                    Live Customer Track Stage
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleCopyTrackLink(o)}
+                      className="inline-flex items-center gap-1 font-mono text-[10px] text-sky-300"
+                    >
+                      {copiedTrackId === o.id ? (
+                        <>
+                          <Check className="h-3 w-3" /> Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" /> Track Link
+                        </>
+                      )}
+                    </button>
+                    <Link
+                      href={`/track?code=${encodeURIComponent(o.order_code)}&phone=${encodeURIComponent(o.customer_phone)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-mono text-[10px] text-white/65"
+                    >
+                      Preview <ExternalLink className="h-3 w-3" />
+                    </Link>
+                  </div>
+                </div>
+                <select
+                  aria-label="Live customer tracking stage"
+                  value={o.status}
+                  onChange={(e) =>
+                    handleStatusChange(o.id, e.target.value as OrderStatus)
+                  }
+                  className={`w-full rounded-xl border border-white/15 bg-[#0e0e14] px-3 py-2 font-mono text-xs font-bold uppercase focus:border-white focus:outline-none ${STATUS_COLORS[o.status]}`}
+                >
+                  {STATUSES.map((st) => (
+                    <option
+                      key={st}
+                      value={st}
+                      className="bg-[#0e0e14] text-white"
+                    >
+                      {STATUS_LABELS[st]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                {o.status === "pending" && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => handleStatusChange(o.id, "confirmed")}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-black uppercase text-black"
-                    >
+                {NEXT_STAGE_MAP[o.status] && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleStatusChange(o.id, NEXT_STAGE_MAP[o.status]!.next)
+                    }
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-black uppercase text-black"
+                  >
+                    {o.status === "confirmed" ? (
+                      <Truck className="h-3.5 w-3.5" />
+                    ) : (
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      Approve
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleStatusChange(o.id, "cancelled")}
-                      className="inline-flex items-center justify-center gap-1 rounded-xl bg-red-500/15 px-3 py-2 text-xs font-bold text-red-300"
-                    >
-                      <XCircle className="h-3.5 w-3.5" />
-                      Reject
-                    </button>
-                  </>
+                    )}
+                    {NEXT_STAGE_MAP[o.status]!.label}
+                  </button>
+                )}
+                {o.status !== "cancelled" && (
+                  <button
+                    type="button"
+                    onClick={() => handleCancelOrderClick(o)}
+                    className={`inline-flex items-center justify-center gap-1 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                      confirmCancelId === o.id
+                        ? "bg-red-500 text-white"
+                        : "bg-red-500/15 text-red-300"
+                    }`}
+                  >
+                    <XCircle className="h-3.5 w-3.5" />
+                    {confirmCancelId === o.id ? "Confirm Cancel?" : "Cancel"}
+                  </button>
                 )}
                 <button
                   type="button"
@@ -549,7 +648,7 @@ export function AdminOrdersTab({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="rounded-xl border border-emerald-500/35 p-2 text-emerald-400"
-                  title="WhatsApp Customer"
+                  title="WhatsApp Customer with Live Track Link"
                 >
                   <MessageCircle className="h-4 w-4" />
                 </a>
@@ -570,8 +669,8 @@ export function AdminOrdersTab({
               <th className="px-4 py-3 text-start">Governorate</th>
               <th className="px-4 py-3 text-start">Payment</th>
               <th className="px-4 py-3 text-start">Total</th>
-              <th className="px-4 py-3 text-start">Status</th>
-              <th className="px-4 py-3 text-end">Review &amp; Dispatch</th>
+              <th className="px-4 py-3 text-start">Live Track Stage</th>
+              <th className="px-4 py-3 text-end">Actions &amp; Cancel</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/[0.06]">
@@ -700,38 +799,86 @@ export function AdminOrdersTab({
                       {formatEGP(o.total_egp)}
                     </td>
                     <td className="px-4 py-3">
-                      <span
-                        className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-bold uppercase ${STATUS_COLORS[o.status]}`}
+                      <select
+                        aria-label={`Live track stage for ${o.order_code}`}
+                        value={o.status}
+                        onChange={(e) =>
+                          handleStatusChange(o.id, e.target.value as OrderStatus)
+                        }
+                        className={`cursor-pointer rounded-xl border border-white/15 bg-[#0e0e14] px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase focus:border-white focus:outline-none ${STATUS_COLORS[o.status]}`}
                       >
-                        {STATUS_LABELS[o.status]}
-                      </span>
+                        {STATUSES.map((st) => (
+                          <option
+                            key={st}
+                            value={st}
+                            className="bg-[#0e0e14] text-white"
+                          >
+                            {STATUS_LABELS[st]}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="mt-1.5 flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyTrackLink(o)}
+                          className="inline-flex items-center gap-1 font-mono text-[10px] text-sky-300 hover:text-sky-200"
+                        >
+                          {copiedTrackId === o.id ? (
+                            <>
+                              <Check className="h-2.5 w-2.5" /> Copied
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-2.5 w-2.5" /> Copy Track
+                            </>
+                          )}
+                        </button>
+                        <Link
+                          href={`/track?code=${encodeURIComponent(o.order_code)}&phone=${encodeURIComponent(o.customer_phone)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-0.5 font-mono text-[10px] text-white/55 hover:text-white"
+                        >
+                          Track <ExternalLink className="h-2.5 w-2.5" />
+                        </Link>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-end">
-                      <div className="inline-flex items-center gap-1.5">
-                        {o.status === "pending" && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleStatusChange(o.id, "confirmed")
-                              }
-                              title="Approve Order"
-                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1.5 text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-black"
-                            >
+                      <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                        {NEXT_STAGE_MAP[o.status] && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleStatusChange(
+                                o.id,
+                                NEXT_STAGE_MAP[o.status]!.next
+                              )
+                            }
+                            title={`Advance to ${NEXT_STAGE_MAP[o.status]!.label}`}
+                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1.5 text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-black"
+                          >
+                            {o.status === "confirmed" ? (
+                              <Truck className="h-3.5 w-3.5" />
+                            ) : (
                               <CheckCircle2 className="h-3.5 w-3.5" />
-                              Approve
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleStatusChange(o.id, "cancelled")
-                              }
-                              title="Reject Order & Restore Stock"
-                              className="inline-flex items-center gap-1 rounded-lg bg-red-500/15 px-2.5 py-1.5 text-[11px] font-bold text-red-300 transition hover:bg-red-500 hover:text-white"
-                            >
-                              <XCircle className="h-3.5 w-3.5" />
-                            </button>
-                          </>
+                            )}
+                            {NEXT_STAGE_MAP[o.status]!.label}
+                          </button>
+                        )}
+                        {o.status !== "cancelled" && (
+                          <button
+                            type="button"
+                            onClick={() => handleCancelOrderClick(o)}
+                            title="Cancel Order & Restore Stock (works even after Approved)"
+                            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ${
+                              confirmCancelId === o.id
+                                ? "bg-red-500 text-white"
+                                : "bg-red-500/15 text-red-300 hover:bg-red-500 hover:text-white"
+                            }`}
+                          >
+                            <XCircle className="h-3.5 w-3.5" />
+                            {confirmCancelId === o.id ? "Confirm?" : "Cancel"}
+                          </button>
                         )}
                         <a
                           href={buildWhatsAppOrderUrl(o, activeReceiverPhone)}
@@ -746,7 +893,7 @@ export function AdminOrdersTab({
                           href={buildCustomerFollowUpWhatsApp(o)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          title="WhatsApp Customer"
+                          title="WhatsApp Customer with Live Track Link"
                           className="rounded-lg border border-emerald-500/30 p-1.5 text-emerald-400 hover:bg-emerald-500/20"
                         >
                           <MessageCircle className="h-3.5 w-3.5" />
@@ -840,27 +987,79 @@ export function AdminOrdersTab({
               </div>
             )}
 
-            {/* One-Click Status Pipeline */}
-            <div className="no-print mb-6">
-              <p className="mb-2 font-mono text-[10px] uppercase text-white/55">
-                Order Pipeline (Cancelling auto-restores variant stock)
-              </p>
+            {/* One-Click Live Tracking Stage Pipeline (Syncs Instantly to Customer /track) */}
+            <div className="no-print mb-6 rounded-2xl border border-white/10 bg-black/40 p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-white/65">
+                  Customer Live Tracking Stage (Updates /track Instantly)
+                </p>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleCopyTrackLink(selectedOrder)}
+                    className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase text-sky-300 hover:text-sky-200"
+                  >
+                    {copiedTrackId === selectedOrder.id ? (
+                      <>
+                        <Check className="h-3 w-3" /> Track Link Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" /> Copy Track Link
+                      </>
+                    )}
+                  </button>
+                  <Link
+                    href={`/track?code=${encodeURIComponent(selectedOrder.order_code)}&phone=${encodeURIComponent(selectedOrder.customer_phone)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase text-white/75 hover:text-white"
+                  >
+                    Open Customer Track <ExternalLink className="h-3 w-3" />
+                  </Link>
+                </div>
+              </div>
               <div className="flex flex-wrap gap-2">
                 {STATUSES.map((st) => (
                   <button
                     key={st}
                     type="button"
                     onClick={() => handleStatusChange(selectedOrder.id, st)}
-                    className={`rounded-full px-4 py-2 font-mono text-xs font-bold uppercase transition ${
+                    className={`rounded-full px-3.5 py-2 font-mono text-xs font-bold uppercase transition ${
                       selectedOrder.status === st
-                        ? "bg-white text-black"
-                        : "border border-white/15 text-white/70 hover:border-white"
+                        ? st === "cancelled"
+                          ? "bg-red-500 text-white"
+                          : "bg-white text-black"
+                        : st === "cancelled"
+                          ? "border border-red-400/35 bg-red-500/10 text-red-300 hover:bg-red-500 hover:text-white"
+                          : "border border-white/15 text-white/70 hover:border-white"
                     }`}
                   >
                     {STATUS_LABELS[st]}
                   </button>
                 ))}
               </div>
+              {selectedOrder.status !== "cancelled" && (
+                <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
+                  <span className="text-[11px] text-white/50">
+                    Need to cancel even after approval? Stock is automatically restored.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleCancelOrderClick(selectedOrder)}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 font-mono text-[11px] font-bold uppercase transition ${
+                      confirmCancelId === selectedOrder.id
+                        ? "bg-red-500 text-white"
+                        : "border border-red-400/40 bg-red-500/15 text-red-300 hover:bg-red-500 hover:text-white"
+                    }`}
+                  >
+                    <XCircle className="h-3.5 w-3.5" />
+                    {confirmCancelId === selectedOrder.id
+                      ? "Confirm Cancel & Restore Stock?"
+                      : "Cancel Order"}
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Customer Info */}
