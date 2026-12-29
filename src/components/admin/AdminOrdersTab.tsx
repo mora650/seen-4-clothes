@@ -152,6 +152,22 @@ export function AdminOrdersTab() {
     });
   };
 
+  const openReceiptLightbox = (order: Order) => {
+    if (!order.payment_receipt_url) return;
+    const methodLabel =
+      order.payment_method === "instapay"
+        ? "InstaPay"
+        : order.payment_method === "vodafone_cash"
+          ? "Vodafone Cash"
+          : "Payment";
+    setLightbox({
+      title: `${methodLabel} Transfer Receipt — ${order.order_code}`,
+      subtitle: `${order.customer_name} (${order.customer_phone}) · Total ${formatEGP(order.total_egp)}`,
+      images: [order.payment_receipt_url],
+      index: 0,
+    });
+  };
+
   const activeReceiverPhone =
     settings.order_receiver_whatsapp || settings.whatsapp_number || "201113620712";
 
@@ -408,8 +424,24 @@ export function AdminOrdersTab() {
                     <td className="px-4 py-3 text-white/75">
                       {o.governorate_name} — {o.city_area}
                     </td>
-                    <td className="px-4 py-3 font-mono uppercase text-white/70">
-                      {o.payment_method.replace("_", " ")}
+                    <td className="px-4 py-3">
+                      <p className="font-mono uppercase text-white/80">
+                        {o.payment_method.replace("_", " ")}
+                      </p>
+                      {o.payment_receipt_url ? (
+                        <button
+                          type="button"
+                          onClick={() => openReceiptLightbox(o)}
+                          className="mt-1 inline-flex items-center gap-1 rounded-md border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-black"
+                        >
+                          <Maximize2 className="h-2.5 w-2.5" />
+                          View Receipt
+                        </button>
+                      ) : o.payment_method !== "cod" ? (
+                        <span className="mt-1 inline-block rounded-md border border-amber-400/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300">
+                          No Receipt
+                        </span>
+                      ) : null}
                     </td>
                     <td className="px-4 py-3 font-mono font-bold text-white">
                       {formatEGP(o.total_egp)}
@@ -749,19 +781,52 @@ export function AdminOrdersTab() {
 
             {/* Payment Receipt Preview if uploaded */}
             {selectedOrder.payment_receipt_url && (
-              <div className="mb-5 rounded-2xl border border-white/10 p-4">
-                <p className="mb-2 font-mono text-[10px] uppercase text-white/55">
-                  Payment Receipt Screenshot
-                </p>
-                <div className="relative h-56 w-full overflow-hidden rounded-xl bg-black">
+              <div className="mb-5 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.03] p-4">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                    {selectedOrder.payment_method === "instapay"
+                      ? "InstaPay"
+                      : "Vodafone Cash"}{" "}
+                    Transfer Receipt Screenshot
+                  </p>
+                  <div className="no-print flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => openReceiptLightbox(selectedOrder)}
+                      className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-sky-300 hover:text-sky-200"
+                    >
+                      <Maximize2 className="h-3 w-3" />
+                      Zoom HD
+                    </button>
+                    <a
+                      href={selectedOrder.payment_receipt_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white/70 hover:text-white"
+                    >
+                      Open Original
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openReceiptLightbox(selectedOrder)}
+                  title="Tap to zoom receipt full-screen HD"
+                  className="group relative block h-60 w-full overflow-hidden rounded-xl border border-white/10 bg-black"
+                >
                   <Image
                     src={selectedOrder.payment_receipt_url}
                     alt="Payment receipt"
                     fill
-                    sizes="500px"
-                    className="object-contain"
+                    sizes="520px"
+                    className="object-contain p-2 transition duration-300 group-hover:scale-[1.02]"
                   />
-                </div>
+                  <span className="no-print absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 rounded-full bg-black/80 px-3 py-1 font-mono text-[10px] font-semibold text-white transition group-hover:bg-white group-hover:text-black">
+                    <Maximize2 className="h-3 w-3" />
+                    Tap to Zoom HD
+                  </span>
+                </button>
               </div>
             )}
 

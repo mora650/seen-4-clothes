@@ -12,6 +12,7 @@ import {
   MessageCircle,
   ShieldCheck,
   Smartphone,
+  Trash2,
   Truck,
   Upload,
 } from "lucide-react";
@@ -115,6 +116,21 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (paymentMethod !== "cod") {
+      if (uploadingReceipt) {
+        setErrorMsg("Please wait for the transfer screenshot upload to finish.");
+        return;
+      }
+      if (!receiptUrl) {
+        setErrorMsg(
+          paymentMethod === "instapay"
+            ? "Please upload your InstaPay transfer screenshot before placing the order."
+            : "Please upload your Vodafone Cash transfer screenshot before placing the order."
+        );
+        return;
+      }
+    }
+
     setSubmitting(true);
     try {
       const orderCode = generateOrderCode();
@@ -133,7 +149,8 @@ export default function CheckoutPage() {
         street_address: streetAddress.trim(),
         notes: notes.trim() || undefined,
         payment_method: paymentMethod,
-        payment_receipt_url: receiptUrl || undefined,
+        payment_receipt_url:
+          paymentMethod !== "cod" ? receiptUrl || undefined : undefined,
         subtotal_egp: subtotalEgp,
         shipping_egp: shippingFee,
         discount_egp: discountEgp,
@@ -220,6 +237,14 @@ export default function CheckoutPage() {
                 {confirmedOrder.governorate_name} — {confirmedOrder.city_area}
               </span>
             </div>
+            {confirmedOrder.payment_receipt_url && (
+              <div className="flex justify-between py-1 text-emerald-400">
+                <span>Payment Proof</span>
+                <span className="font-mono font-semibold">
+                  Transfer Screenshot Attached ✓
+                </span>
+              </div>
+            )}
             <div className="flex justify-between border-t border-white/10 pt-2.5 mt-2 text-sm font-bold text-white">
               <span>{t("Total Due", "الإجمالي")}</span>
               <span className="font-mono">
@@ -474,10 +499,51 @@ export default function CheckoutPage() {
                         )}
                       </button>
                     </div>
-                    <p className="mt-2 text-[11px] text-white/55">
-                      Optional: Upload transfer screenshot (auto-compressed to lightweight WebP).
+                    <div className="mt-4 flex items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-white">
+                        Upload Transfer Screenshot{" "}
+                        <span className="text-amber-300">* Required</span>
+                      </p>
+                      {receiptUrl && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReceiptUrl("");
+                            setReceiptStats("");
+                          }}
+                          className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-red-300 transition hover:text-red-200"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                    <p className="mt-1 text-[11px] text-white/55">
+                      After transferring {formatEGP(totalEgp, "en")} above, upload a screenshot of your transfer confirmation to complete your order.
                     </p>
-                    <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/25 bg-white/[0.03] px-4 py-3 text-xs font-semibold text-white hover:border-white/50">
+
+                    {receiptUrl && (
+                      <div className="relative mt-3 h-44 w-full overflow-hidden rounded-xl border border-emerald-400/35 bg-black/75">
+                        <Image
+                          src={receiptUrl}
+                          alt="Transfer receipt preview"
+                          fill
+                          sizes="420px"
+                          className="object-contain p-2"
+                        />
+                        <span className="absolute start-2.5 top-2.5 rounded-full bg-emerald-500/90 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-black">
+                          Receipt Attached ✓
+                        </span>
+                      </div>
+                    )}
+
+                    <label
+                      className={`mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-3 text-xs font-semibold transition ${
+                        receiptUrl
+                          ? "border-emerald-400/45 bg-emerald-500/[0.06] text-emerald-200 hover:border-emerald-300"
+                          : "border-amber-400/45 bg-amber-500/[0.05] text-white hover:border-amber-300"
+                      }`}
+                    >
                       {uploadingReceipt ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
@@ -485,10 +551,10 @@ export default function CheckoutPage() {
                       )}
                       <span>
                         {uploadingReceipt
-                          ? "Compressing WebP..."
+                          ? "Uploading Transfer Screenshot..."
                           : receiptUrl
-                            ? "Receipt Uploaded ✓ (Change)"
-                            : "Upload Receipt Screenshot"}
+                            ? "Replace Transfer Screenshot"
+                            : "Upload Transfer Screenshot *"}
                       </span>
                       <input
                         type="file"
@@ -588,7 +654,7 @@ export default function CheckoutPage() {
 
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || uploadingReceipt}
                 className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-white py-4 text-xs font-black uppercase tracking-[0.2em] text-black transition hover:bg-white/90 disabled:opacity-50"
               >
                 {submitting ? (
