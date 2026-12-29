@@ -51,14 +51,24 @@ export function buildWhatsAppOrderUrl(
   locale: Locale = "en"
 ): string {
   const cleanReceiver = toWhatsAppIntlPhone(receiverWhatsApp);
+  const siteBase = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://seen-4-clothes.vercel.app"
+  ).replace(/\/+$/, "");
+
   const itemsText = order.items
-    .map(
-      (i) =>
-        `• ${i.product_name} (${i.size} / ${i.color_name}) x${i.quantity} — ${formatEGP(
-          i.unit_price_egp * i.quantity,
-          locale
-        )}`
-    )
+    .map((i) => {
+      const line = `• ${i.product_name} (${i.size} / ${i.color_name}) x${i.quantity} — ${formatEGP(
+        i.unit_price_egp * i.quantity,
+        locale
+      )}`;
+      if (i.image_url && !i.image_url.startsWith("data:")) {
+        const photoUrl = i.image_url.startsWith("http")
+          ? i.image_url
+          : `${siteBase}${i.image_url.startsWith("/") ? "" : "/"}${i.image_url}`;
+        return `${line}\n  Photo: ${photoUrl}`;
+      }
+      return line;
+    })
     .join("\n");
 
   const paymentLabel =

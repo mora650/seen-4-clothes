@@ -2,11 +2,17 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
   Eye,
+  Maximize2,
   MessageCircle,
+  Package,
   Printer,
   Save,
   Search,
@@ -22,7 +28,7 @@ import {
   formatEGP,
   toWhatsAppIntlPhone,
 } from "@/lib/utils";
-import type { Order, OrderStatus } from "@/types/store";
+import type { Order, OrderItem, OrderStatus } from "@/types/store";
 
 const STATUSES: OrderStatus[] = [
   "pending",
@@ -48,11 +54,21 @@ const STATUS_COLORS: Record<OrderStatus, string> = {
   cancelled: "bg-red-500/20 text-red-300",
 };
 
+interface LightboxState {
+  title: string;
+  subtitle: string;
+  images: string[];
+  index: number;
+  slug?: string;
+}
+
 export function AdminOrdersTab() {
-  const { orders, updateOrderStatus, settings, updateSettings } = useStore();
+  const { orders, products, updateOrderStatus, settings, updateSettings } =
+    useStore();
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "all">("all");
   const [search, setSearch] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [lightbox, setLightbox] = useState<LightboxState | null>(null);
 
   const [receiverInput, setReceiverInput] = useState(
     settings.order_receiver_whatsapp || settings.whatsapp_number || ""
@@ -72,6 +88,69 @@ export function AdminOrdersTab() {
     settings.whatsapp_number,
     settings.auto_open_order_whatsapp,
   ]);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(null);
+      if (e.key === "ArrowRight" && lightbox.images.length > 1) {
+        setLightbox((prev) =>
+          prev
+            ? { ...prev, index: (prev.index + 1) % prev.images.length }
+            : null
+        );
+      }
+      if (e.key === "ArrowLeft" && lightbox.images.length > 1) {
+        setLightbox((prev) =>
+          prev
+            ? {
+                ...prev,
+                index:
+                  (prev.index - 1 + prev.images.length) % prev.images.length,
+              }
+            : null
+        );
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightbox]);
+
+  const resolveOrderItemMedia = (item: OrderItem) => {
+    const matched = products.find(
+      (p) => p.id === item.product_id || p.name_en === item.product_name
+    );
+    const primaryImage = item.image_url || matched?.images?.[0] || "";
+    const gallery = matched?.images?.length
+      ? primaryImage && !matched.images.includes(primaryImage)
+        ? [primaryImage, ...matched.images]
+        : matched.images
+      : primaryImage
+        ? [primaryImage]
+        : [];
+    const matchedVariant = matched?.variants?.find(
+      (v) => v.id === item.variant_id || v.color_name === item.color_name
+    );
+    return {
+      primaryImage,
+      gallery,
+      slug: matched?.slug || "",
+      sku: matched?.sku || "",
+      colorHex: matchedVariant?.color_hex || "",
+    };
+  };
+
+  const openItemLightbox = (item: OrderItem) => {
+    const media = resolveOrderItemMedia(item);
+    if (!media.gallery.length) return;
+    setLightbox({
+      title: item.product_name,
+      subtitle: `Size ${item.size} · ${item.color_name} · Qty ×${item.quantity}${media.sku ? ` · SKU ${media.sku}` : ""}`,
+      images: media.gallery,
+      index: 0,
+      slug: media.slug || undefined,
+    });
+  };
 
   const activeReceiverPhone =
     settings.order_receiver_whatsapp || settings.whatsapp_number || "201113620712";
@@ -101,7 +180,8 @@ export function AdminOrdersTab() {
     if (statusFilter !== "all" && o.status !== statusFilter) return false;
     if (search.trim()) {
       const q = search.toLowerCase();
-      return `${o.order_code} ${o.customer_name} ${o.customer_phone}`
+      const itemNames = o.items.map((i) => i.product_name).join(" ");
+      return `${o.order_code} ${o.customer_name} ${o.customer_phone} ${itemNames}`
         .toLowerCase()
         .includes(q);
     }
@@ -131,7 +211,7 @@ export function AdminOrdersTab() {
               </h2>
             </div>
             <p className="text-xs text-white/60">
-              All buyer information (name, phone, address, items, payment &amp; receipt) is sent to this WhatsApp number on checkout and via 1-click forward below.
+              All buyer information (name, phone, address, items, product photo links, payment &amp; receipt) is sent to this WhatsApp number on checkout and via 1-click forward below.
             </p>
           </div>
 
@@ -186,7 +266,7 @@ export function AdminOrdersTab() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by order code, phone, or name..."
+            placeholder="Search by order code, phone, name, or product..."
             className="w-full rounded-xl border border-white/10 bg-black/50 py-2.5 pe-4 ps-10 text-xs text-white focus:border-white/35 focus:outline-none"
           />
         </div>
@@ -230,6 +310,7 @@ export function AdminOrdersTab() {
             <tr>
               <th className="px-4 py-3 text-start">Order Code</th>
               <th className="px-4 py-3 text-start">Customer</th>
+              <th className="px-4 py-3 text-start">Ordered Pieces</th>
               <th className="px-4 py-3 text-start">Governorate</th>
               <th className="px-4 py-3 text-start">Payment</th>
               <th className="px-4 py-3 text-start">Total</th>
@@ -241,93 +322,163 @@ export function AdminOrdersTab() {
             {filtered.length === 0 ? (
               <tr>
                 <td
-                  colSpan={7}
+                  colSpan={8}
                   className="px-4 py-12 text-center font-mono text-xs text-white/45"
                 >
                   No orders in this filter yet. New customer orders appear here as Pending Review.
                 </td>
               </tr>
             ) : (
-              filtered.map((o) => (
-                <tr key={o.id} className="hover:bg-white/[0.02]">
-                  <td className="px-4 py-3 font-mono font-bold text-white">
-                    {o.order_code}
-                  </td>
-                  <td className="px-4 py-3">
-                    <p className="font-semibold text-white">{o.customer_name}</p>
-                    <p className="font-mono text-[10px] text-white/50">
-                      {o.customer_phone}
-                    </p>
-                  </td>
-                  <td className="px-4 py-3 text-white/75">
-                    {o.governorate_name} — {o.city_area}
-                  </td>
-                  <td className="px-4 py-3 font-mono uppercase text-white/70">
-                    {o.payment_method.replace("_", " ")}
-                  </td>
-                  <td className="px-4 py-3 font-mono font-bold text-white">
-                    {formatEGP(o.total_egp)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-bold uppercase ${STATUS_COLORS[o.status]}`}
-                    >
-                      {STATUS_LABELS[o.status]}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-end">
-                    <div className="inline-flex items-center gap-1.5">
-                      {o.status === "pending" && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handleStatusChange(o.id, "confirmed")}
-                            title="Approve Order"
-                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1.5 text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-black"
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            Approve
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleStatusChange(o.id, "cancelled")}
-                            title="Reject Order & Restore Stock"
-                            className="inline-flex items-center gap-1 rounded-lg bg-red-500/15 px-2 py-1.5 text-[11px] font-bold text-red-300 transition hover:bg-red-500 hover:text-white"
-                          >
-                            <XCircle className="h-3.5 w-3.5" />
-                          </button>
-                        </>
-                      )}
-                      <a
-                        href={buildWhatsAppOrderUrl(o, activeReceiverPhone)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title="Forward Full Buyer Info to Linked WhatsApp"
-                        className="rounded-lg border border-sky-400/30 p-1.5 text-sky-300 hover:bg-sky-500/20"
+              filtered.map((o) => {
+                const totalPieces = o.items.reduce(
+                  (sum, it) => sum + it.quantity,
+                  0
+                );
+                const firstItem = o.items[0];
+                return (
+                  <tr key={o.id} className="hover:bg-white/[0.02]">
+                    <td className="px-4 py-3 font-mono font-bold text-white">
+                      {o.order_code}
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="font-semibold text-white">
+                        {o.customer_name}
+                      </p>
+                      <p className="font-mono text-[10px] text-white/50">
+                        {o.customer_phone}
+                      </p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-1.5">
+                          {o.items.slice(0, 3).map((item) => {
+                            const media = resolveOrderItemMedia(item);
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() => openItemLightbox(item)}
+                                title={`Click to zoom: ${item.product_name} (${item.size} / ${item.color_name})`}
+                                className="group relative h-14 w-11 shrink-0 overflow-hidden rounded-lg border border-white/15 bg-black/60 transition hover:border-white"
+                              >
+                                {media.primaryImage ? (
+                                  <Image
+                                    src={media.primaryImage}
+                                    alt={item.product_name}
+                                    fill
+                                    sizes="48px"
+                                    className="object-cover transition duration-300 group-hover:scale-105"
+                                  />
+                                ) : (
+                                  <div className="flex h-full w-full items-center justify-center text-white/30">
+                                    <Package className="h-4 w-4" />
+                                  </div>
+                                )}
+                                <span className="absolute bottom-0.5 end-0.5 rounded bg-black/85 px-1 font-mono text-[9px] font-bold text-white">
+                                  ×{item.quantity}
+                                </span>
+                              </button>
+                            );
+                          })}
+                          {o.items.length > 3 && (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedOrder(o)}
+                              className="flex h-14 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] font-mono text-[10px] font-bold text-white/75 hover:border-white hover:text-white"
+                            >
+                              +{o.items.length - 3}
+                            </button>
+                          )}
+                        </div>
+                        {firstItem && (
+                          <div className="min-w-0 max-w-[170px]">
+                            <p className="truncate font-semibold text-white">
+                              {firstItem.product_name}
+                            </p>
+                            <p className="truncate font-mono text-[10px] text-white/55">
+                              {firstItem.size} · {firstItem.color_name}
+                              {o.items.length > 1
+                                ? ` · ${totalPieces} pcs`
+                                : ""}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-white/75">
+                      {o.governorate_name} — {o.city_area}
+                    </td>
+                    <td className="px-4 py-3 font-mono uppercase text-white/70">
+                      {o.payment_method.replace("_", " ")}
+                    </td>
+                    <td className="px-4 py-3 font-mono font-bold text-white">
+                      {formatEGP(o.total_egp)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-bold uppercase ${STATUS_COLORS[o.status]}`}
                       >
-                        <Send className="h-3.5 w-3.5" />
-                      </a>
-                      <a
-                        href={buildCustomerFollowUpWhatsApp(o)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title="WhatsApp Customer"
-                        className="rounded-lg border border-emerald-500/30 p-1.5 text-emerald-400 hover:bg-emerald-500/20"
-                      >
-                        <MessageCircle className="h-3.5 w-3.5" />
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedOrder(o)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-white hover:text-black"
-                      >
-                        <Eye className="h-3.5 w-3.5" />
-                        Review
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
+                        {STATUS_LABELS[o.status]}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-end">
+                      <div className="inline-flex items-center gap-1.5">
+                        {o.status === "pending" && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleStatusChange(o.id, "confirmed")
+                              }
+                              title="Approve Order"
+                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1.5 text-[11px] font-bold text-emerald-300 transition hover:bg-emerald-500 hover:text-black"
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleStatusChange(o.id, "cancelled")
+                              }
+                              title="Reject Order & Restore Stock"
+                              className="inline-flex items-center gap-1 rounded-lg bg-red-500/15 px-2.5 py-1.5 text-[11px] font-bold text-red-300 transition hover:bg-red-500 hover:text-white"
+                            >
+                              <XCircle className="h-3.5 w-3.5" />
+                            </button>
+                          </>
+                        )}
+                        <a
+                          href={buildWhatsAppOrderUrl(o, activeReceiverPhone)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Forward Full Buyer Info to Linked WhatsApp"
+                          className="rounded-lg border border-sky-400/30 p-1.5 text-sky-300 hover:bg-sky-500/20"
+                        >
+                          <Send className="h-3.5 w-3.5" />
+                        </a>
+                        <a
+                          href={buildCustomerFollowUpWhatsApp(o)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="WhatsApp Customer"
+                          className="rounded-lg border border-emerald-500/30 p-1.5 text-emerald-400 hover:bg-emerald-500/20"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" />
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedOrder(o)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-white hover:text-black"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          Review
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
@@ -377,7 +528,7 @@ export function AdminOrdersTab() {
             {selectedOrder.status === "pending" && (
               <div className="no-print mb-6 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4">
                 <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-amber-200">
-                  Awaiting Admin Review — Verify Buyer &amp; Receipt Below
+                  Awaiting Admin Review — Verify Buyer, Ordered Pieces &amp; Receipt Below
                 </p>
                 <div className="flex flex-wrap gap-2.5">
                   <button
@@ -459,23 +610,120 @@ export function AdminOrdersTab() {
               </div>
             </div>
 
-            {/* Items */}
-            <div className="mb-5 space-y-2 rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-xs">
-              {selectedOrder.items.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between py-1"
-                >
-                  <span className="text-white">
-                    {item.product_name} ({item.size} / {item.color_name}) ×{" "}
-                    {item.quantity}
-                  </span>
-                  <span className="font-mono font-semibold text-white">
-                    {formatEGP(item.unit_price_egp * item.quantity)}
-                  </span>
-                </div>
-              ))}
-              <div className="mt-2 space-y-1 border-t border-white/10 pt-3">
+            {/* Visual Ordered Pieces (Tap Photo to Zoom HD) */}
+            <div className="mb-5 rounded-2xl border border-white/10 bg-white/[0.02] p-4 text-xs">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-white/55">
+                  Ordered Pieces ({selectedOrder.items.length}) — Tap any photo to zoom HD
+                </p>
+              </div>
+              <div className="space-y-3">
+                {selectedOrder.items.map((item) => {
+                  const media = resolveOrderItemMedia(item);
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex items-start gap-3.5 rounded-xl border border-white/[0.08] bg-black/45 p-3"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => openItemLightbox(item)}
+                        disabled={!media.primaryImage}
+                        title="Tap to view full-screen HD photo"
+                        className="group relative h-24 w-20 shrink-0 overflow-hidden rounded-xl border border-white/15 bg-black sm:h-28 sm:w-24"
+                      >
+                        {media.primaryImage ? (
+                          <>
+                            <Image
+                              src={media.primaryImage}
+                              alt={item.product_name}
+                              fill
+                              sizes="112px"
+                              className="object-cover transition duration-300 group-hover:scale-105"
+                            />
+                            <span className="no-print absolute bottom-1.5 end-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/75 text-white opacity-90 transition group-hover:bg-white group-hover:text-black">
+                              <Maximize2 className="h-3 w-3" />
+                            </span>
+                          </>
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-white/30">
+                            <Package className="h-6 w-6" />
+                          </div>
+                        )}
+                      </button>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold leading-snug text-white">
+                              {item.product_name}
+                            </p>
+                            {media.sku && (
+                              <p className="mt-0.5 font-mono text-[10px] uppercase text-white/45">
+                                SKU: {media.sku}
+                              </p>
+                            )}
+                          </div>
+                          <div className="text-end">
+                            <p className="font-mono text-sm font-bold text-white">
+                              {formatEGP(item.unit_price_egp * item.quantity)}
+                            </p>
+                            {item.quantity > 1 && (
+                              <p className="font-mono text-[10px] text-white/45">
+                                {formatEGP(item.unit_price_egp)} each
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                          <span className="rounded-md border border-white/20 bg-white/10 px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-white">
+                            SIZE: {item.size}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-white/85">
+                            {media.colorHex && (
+                              <span
+                                className="h-2.5 w-2.5 rounded-full border border-white/30"
+                                style={{ backgroundColor: media.colorHex }}
+                              />
+                            )}
+                            {item.color_name}
+                          </span>
+                          <span className="rounded-md border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
+                            QTY: ×{item.quantity}
+                          </span>
+                        </div>
+
+                        <div className="no-print mt-2.5 flex flex-wrap items-center gap-3">
+                          {media.primaryImage && (
+                            <button
+                              type="button"
+                              onClick={() => openItemLightbox(item)}
+                              className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-sky-300 hover:text-sky-200"
+                            >
+                              <Maximize2 className="h-3 w-3" />
+                              Zoom Photo
+                            </button>
+                          )}
+                          {media.slug && (
+                            <Link
+                              href={`/product/${media.slug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white/65 hover:text-white"
+                            >
+                              View on Store
+                              <ExternalLink className="h-3 w-3" />
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4 space-y-1 border-t border-white/10 pt-3">
                 <div className="flex justify-between text-white/60">
                   <span>Shipping</span>
                   <span className="font-mono">
@@ -537,6 +785,130 @@ export function AdminOrdersTab() {
                 WhatsApp Customer Update
               </a>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Full-Screen HD Product Photo Lightbox */}
+      {lightbox && (
+        <div
+          onClick={() => setLightbox(null)}
+          className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-black/92 p-4 backdrop-blur-md"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0b0b10] shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+              <div className="min-w-0">
+                <p className="truncate font-display text-base font-bold text-white">
+                  {lightbox.title}
+                </p>
+                <p className="truncate font-mono text-[11px] text-white/60">
+                  {lightbox.subtitle}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {lightbox.slug && (
+                  <Link
+                    href={`/product/${lightbox.slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-1.5 font-mono text-[11px] font-semibold text-white transition hover:bg-white hover:text-black"
+                  >
+                    Open Product
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setLightbox(null)}
+                  aria-label="Close photo zoom"
+                  className="rounded-full border border-white/15 p-2 text-white/75 transition hover:bg-white hover:text-black"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="relative flex h-[65vh] max-h-[640px] w-full items-center justify-center bg-black">
+              <Image
+                src={lightbox.images[lightbox.index]}
+                alt={lightbox.title}
+                fill
+                sizes="(max-width: 768px) 95vw, 768px"
+                className="object-contain p-3"
+              />
+              {lightbox.images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightbox((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              index:
+                                (prev.index - 1 + prev.images.length) %
+                                prev.images.length,
+                            }
+                          : null
+                      )
+                    }
+                    aria-label="Previous photo"
+                    className="absolute start-3 top-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-black/75 p-2.5 text-white transition hover:bg-white hover:text-black"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightbox((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              index: (prev.index + 1) % prev.images.length,
+                            }
+                          : null
+                      )
+                    }
+                    aria-label="Next photo"
+                    className="absolute end-3 top-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-black/75 p-2.5 text-white transition hover:bg-white hover:text-black"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            {lightbox.images.length > 1 && (
+              <div className="flex items-center justify-center gap-2 overflow-x-auto border-t border-white/10 bg-[#08080c] p-3">
+                {lightbox.images.map((img, idx) => (
+                  <button
+                    key={`${img}-${idx}`}
+                    type="button"
+                    onClick={() =>
+                      setLightbox((prev) =>
+                        prev ? { ...prev, index: idx } : null
+                      )
+                    }
+                    className={`relative h-14 w-12 shrink-0 overflow-hidden rounded-lg border transition ${
+                      idx === lightbox.index
+                        ? "border-white ring-1 ring-white"
+                        : "border-white/15 opacity-60 hover:opacity-100"
+                    }`}
+                  >
+                    <Image
+                      src={img}
+                      alt={`${lightbox.title} view ${idx + 1}`}
+                      fill
+                      sizes="48px"
+                      className="object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

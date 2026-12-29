@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -50,6 +51,7 @@ function AdminShell({
       .filter((v) => v.stock <= 3)
       .map((v) => ({
         productName: p.name_en,
+        imageUrl: p.images[0] || "",
         sku: v.sku_variant,
         size: v.size,
         color: v.color_name,
@@ -227,23 +229,130 @@ function AdminShell({
                   {lowStockVariants.slice(0, 10).map((item, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-xs"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-xs"
                     >
-                      <div>
-                        <p className="font-semibold text-white">
-                          {item.productName}
-                        </p>
-                        <p className="font-mono text-[10px] text-white/50">
-                          {item.size} · {item.color}
-                        </p>
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        {item.imageUrl && (
+                          <div className="relative h-11 w-9 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-black">
+                            <Image
+                              src={item.imageUrl}
+                              alt={item.productName}
+                              fill
+                              sizes="36px"
+                              className="object-cover"
+                            />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-white">
+                            {item.productName}
+                          </p>
+                          <p className="font-mono text-[10px] text-white/50">
+                            {item.size} · {item.color}
+                          </p>
+                        </div>
                       </div>
-                      <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-300">
+                      <span className="shrink-0 rounded-full bg-amber-500/20 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-300">
                         {item.stock} left
                       </span>
                     </div>
                   ))}
                 </div>
               </div>
+            </div>
+
+            {/* Recent Orders — Visual Quick-View */}
+            <div className="rounded-3xl border border-white/[0.08] bg-[#0b0b10] p-6">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-base font-bold uppercase text-white">
+                    Recent Orders — Visual Feed
+                  </h2>
+                  <p className="text-xs text-white/50">
+                    Quick visual preview of ordered pieces. Open Orders tab to zoom HD photos &amp; approve.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setTab("orders")}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-wider text-white transition hover:bg-white hover:text-black"
+                >
+                  Manage Orders <ArrowUpRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {orders.length === 0 ? (
+                <p className="py-6 text-center font-mono text-xs text-white/45">
+                  No orders yet.
+                </p>
+              ) : (
+                <div className="grid gap-3 md:grid-cols-2">
+                  {orders.slice(0, 6).map((o) => (
+                    <div
+                      key={o.id}
+                      onClick={() => setTab("orders")}
+                      className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5 transition hover:border-white/25 hover:bg-white/[0.04]"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex shrink-0 -space-x-2">
+                          {o.items.slice(0, 2).map((item) => {
+                            const matched = products.find(
+                              (p) => p.id === item.product_id
+                            );
+                            const img =
+                              item.image_url || matched?.images?.[0] || "";
+                            return (
+                              <div
+                                key={item.id}
+                                className="relative h-14 w-11 overflow-hidden rounded-lg border border-white/20 bg-black"
+                              >
+                                {img ? (
+                                  <Image
+                                    src={img}
+                                    alt={item.product_name}
+                                    fill
+                                    sizes="44px"
+                                    className="object-cover"
+                                  />
+                                ) : (
+                                  <div className="flex h-full w-full items-center justify-center text-white/30">
+                                    <Package className="h-4 w-4" />
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <div className="min-w-0 text-xs">
+                          <p className="font-mono font-bold text-white">
+                            {o.order_code}{" "}
+                            <span className="font-sans font-medium text-white/65">
+                              · {o.customer_name}
+                            </span>
+                          </p>
+                          <p className="mt-0.5 truncate text-white/75">
+                            {o.items[0]?.product_name}
+                            {o.items.length > 1
+                              ? ` +${o.items.length - 1} more`
+                              : ""}
+                          </p>
+                          <p className="font-mono text-[10px] text-white/45">
+                            {o.customer_phone} · {o.governorate_name}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-end">
+                        <p className="font-mono text-xs font-bold text-white">
+                          {formatEGP(o.total_egp)}
+                        </p>
+                        <span className="mt-1 inline-block rounded-full bg-white/10 px-2 py-0.5 font-mono text-[9px] uppercase text-white/80">
+                          {o.status}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}
