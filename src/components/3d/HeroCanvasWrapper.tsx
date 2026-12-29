@@ -26,22 +26,26 @@ export function HeroCanvasWrapper({
   }, []);
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
-      {/* Editorial Chiaroscuro Fashion Studio Backdrop on the Right Half */}
-      <div className="pointer-events-none absolute inset-y-0 end-0 w-full md:w-[58%]">
-        <Image
-          src="/products/DhVaAkwpfY7.webp"
-          alt="SEEN 4 clothes Atelier"
-          fill
-          priority
-          sizes="(max-width: 768px) 100vw, 58vw"
-          className="object-cover object-center opacity-25 grayscale contrast-125"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#070708] via-[#070708]/60 to-[#070708]/40" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070708] via-transparent to-[#070708]/75" />
-      </div>
+    <div className="relative h-full w-full overflow-hidden bg-[#050507]">
+      {/* Cinematic Dark-Studio Cyclorama Key Halo behind the 3D Sculpture */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 44% 50% at 72% 48%, rgba(214, 224, 245, 0.13) 0%, rgba(125, 142, 175, 0.045) 46%, transparent 74%)",
+        }}
+      />
 
-      {/* Live Three.js Mirror-Chrome 3D SEEN ✓✓ Sculpture */}
+      {/* Subtle Studio Floor Reflection Glow beneath the Floating Sculpture */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 32% 9% at 72% 78%, rgba(214, 224, 245, 0.075) 0%, transparent 75%)",
+        }}
+      />
+
+      {/* Live Unobstructed Three.js Mirror-Chrome 3D SEEN ✓✓ 4 clothes Sculpture */}
       {canUseWebGL ? (
         <div className="relative z-10 h-full w-full">
           <HeroScene3D scrollProgress={scrollProgress} />
