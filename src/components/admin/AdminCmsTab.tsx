@@ -45,6 +45,8 @@ export function AdminCmsTab() {
       order_receiver_whatsapp: toWhatsAppIntlPhone(
         draftSettings.order_receiver_whatsapp || draftSettings.whatsapp_number
       ),
+      instapay_handle: (draftSettings.instapay_handle || "").trim(),
+      vodafone_cash_number: (draftSettings.vodafone_cash_number || "").trim(),
     };
     setDraftSettings(cleaned);
     await updateSettings(cleaned);
@@ -227,21 +229,48 @@ export function AdminCmsTab() {
               Auto-open WhatsApp with full buyer dossier on Checkout
             </label>
           </div>
-          <div>
-            <label className="mb-1 block font-mono text-[10px] uppercase text-white/55">
-              InstaPay IPA / Handle
-            </label>
-            <input
-              type="text"
-              value={draftSettings.instapay_handle}
-              onChange={(e) =>
-                setDraftSettings({
-                  ...draftSettings,
-                  instapay_handle: e.target.value,
-                })
-              }
-              className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 font-mono text-xs text-white"
-            />
+          {/* Payment Receiving Numbers: InstaPay & Vodafone Cash */}
+          <div className="sm:col-span-2 grid gap-4 rounded-2xl border border-white/12 bg-white/[0.02] p-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block font-mono text-[10px] uppercase text-sky-300">
+                InstaPay Number or IPA Address
+              </label>
+              <input
+                type="text"
+                value={draftSettings.instapay_handle}
+                onChange={(e) =>
+                  setDraftSettings({
+                    ...draftSettings,
+                    instapay_handle: e.target.value,
+                  })
+                }
+                placeholder="e.g. 01113620712 or seenfor.eg@instapay"
+                className="w-full rounded-xl border border-sky-400/30 bg-black/60 px-3.5 py-2.5 font-mono text-xs text-white placeholder:text-white/35 focus:border-sky-300 focus:outline-none"
+              />
+              <p className="mt-1.5 text-[11px] text-white/45">
+                Customers transfer to this number or IPA when selecting InstaPay at Checkout.
+              </p>
+            </div>
+            <div>
+              <label className="mb-1 block font-mono text-[10px] uppercase text-red-300">
+                Vodafone Cash Wallet Number
+              </label>
+              <input
+                type="text"
+                value={draftSettings.vodafone_cash_number}
+                onChange={(e) =>
+                  setDraftSettings({
+                    ...draftSettings,
+                    vodafone_cash_number: e.target.value,
+                  })
+                }
+                placeholder="e.g. 01012345678"
+                className="w-full rounded-xl border border-red-400/30 bg-black/60 px-3.5 py-2.5 font-mono text-xs text-white placeholder:text-white/35 focus:border-red-300 focus:outline-none"
+              />
+              <p className="mt-1.5 text-[11px] text-white/45">
+                Customers transfer to this wallet number when selecting Vodafone Cash at Checkout.
+              </p>
+            </div>
           </div>
           <div>
             <label className="mb-1 block font-mono text-[10px] uppercase text-white/55">

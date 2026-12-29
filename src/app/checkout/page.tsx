@@ -4,7 +4,9 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
+  Check,
   CheckCircle2,
+  Copy,
   CreditCard,
   Loader2,
   MessageCircle,
@@ -50,6 +52,7 @@ export default function CheckoutPage() {
   const [receiptUrl, setReceiptUrl] = useState<string>("");
   const [receiptStats, setReceiptStats] = useState<string>("");
   const [uploadingReceipt, setUploadingReceipt] = useState(false);
+  const [copiedAccount, setCopiedAccount] = useState(false);
 
   const [errorMsg, setErrorMsg] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -422,53 +425,81 @@ export default function CheckoutPage() {
                 })}
               </div>
 
-              {/* InstaPay / Vodafone Cash Receipt Upload (Auto WebP Compressed!) */}
-              {paymentMethod !== "cod" && (
-                <div className="mt-5 rounded-2xl border border-white/15 bg-black/40 p-4">
-                  <p className="text-xs font-semibold text-white">
-                    {paymentMethod === "instapay"
-                      ? t(
-                          `Transfer ${formatEGP(totalEgp, "en")} to InstaPay IPA: ${settings.instapay_handle}`,
-                          `حوّل ${formatEGP(totalEgp, "ar")} على إنستاباي: ${settings.instapay_handle}`
-                        )
-                      : t(
-                          `Transfer ${formatEGP(totalEgp, "en")} to Vodafone Cash: ${settings.vodafone_cash_number}`,
-                          `حوّل ${formatEGP(totalEgp, "ar")} على فودافون كاش: ${settings.vodafone_cash_number}`
-                        )}
-                  </p>
-                  <p className="mt-1 text-[11px] text-white/55">
-                    {t(
-                      "Optional: Upload transfer screenshot (auto-compressed to lightweight WebP).",
-                      "اختياري: ارفع سكرين شوت التحويل (يتم ضغطه تلقائياً لـ WebP خفيف)."
-                    )}
-                  </p>
-                  <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/25 bg-white/[0.03] px-4 py-3 text-xs font-semibold text-white hover:border-white/50">
-                    {uploadingReceipt ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Upload className="h-4 w-4" />
-                    )}
-                    <span>
-                      {uploadingReceipt
-                        ? t("Compressing WebP...", "جاري ضغط الصورة...")
-                        : receiptUrl
-                          ? t("Receipt Uploaded ✓ (Change)", "تم رفع الإيصال ✓ (تغيير)")
-                          : t("Upload Receipt Screenshot", "رفع صورة الإيصال")}
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleReceiptUpload}
-                      className="hidden"
-                    />
-                  </label>
-                  {receiptStats && (
-                    <p className="mt-2 font-mono text-[10px] text-emerald-400">
-                      {receiptStats}
+              {/* InstaPay / Vodafone Cash Transfer Account + Copy + Receipt Upload */}
+              {paymentMethod !== "cod" && (() => {
+                const activeAccount =
+                  paymentMethod === "instapay"
+                    ? settings.instapay_handle
+                    : settings.vodafone_cash_number;
+                const handleCopyAccount = async () => {
+                  try {
+                    await navigator.clipboard.writeText(activeAccount);
+                    setCopiedAccount(true);
+                    setTimeout(() => setCopiedAccount(false), 1800);
+                  } catch {
+                    // ignore clipboard failure
+                  }
+                };
+                return (
+                  <div className="mt-5 rounded-2xl border border-white/15 bg-black/40 p-4">
+                    <p className="text-xs font-semibold text-white">
+                      {paymentMethod === "instapay"
+                        ? `Transfer ${formatEGP(totalEgp, "en")} via InstaPay to:`
+                        : `Transfer ${formatEGP(totalEgp, "en")} via Vodafone Cash to:`}
                     </p>
-                  )}
-                </div>
-              )}
+                    <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2.5">
+                      <span className="truncate font-mono text-sm font-bold text-white">
+                        {activeAccount}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyAccount}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-black transition hover:bg-white/90"
+                      >
+                        {copiedAccount ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <p className="mt-2 text-[11px] text-white/55">
+                      Optional: Upload transfer screenshot (auto-compressed to lightweight WebP).
+                    </p>
+                    <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/25 bg-white/[0.03] px-4 py-3 text-xs font-semibold text-white hover:border-white/50">
+                      {uploadingReceipt ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Upload className="h-4 w-4" />
+                      )}
+                      <span>
+                        {uploadingReceipt
+                          ? "Compressing WebP..."
+                          : receiptUrl
+                            ? "Receipt Uploaded ✓ (Change)"
+                            : "Upload Receipt Screenshot"}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleReceiptUpload}
+                        className="hidden"
+                      />
+                    </label>
+                    {receiptStats && (
+                      <p className="mt-2 font-mono text-[10px] text-emerald-400">
+                        {receiptStats}
+                      </p>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           </div>
 
