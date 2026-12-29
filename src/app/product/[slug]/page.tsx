@@ -131,7 +131,7 @@ export default function ProductDetailPage() {
   const currentImage = product.images[activeImageIdx] || product.images[0] || "";
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 pb-28 pt-8 sm:px-6 sm:py-12 lg:px-8">
       <Link
         href="/shop"
         className="mb-8 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-white/55 hover:text-white"
@@ -414,12 +414,44 @@ export default function ProductDetailPage() {
         <h2 className="mb-8 font-display text-2xl font-extrabold uppercase tracking-tight text-white sm:text-3xl">
           {t("Complete the Fit", "أكمل الإطلالة")}
         </h2>
-        <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3.5 gap-y-8 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4">
           {relatedProducts.map((p) => (
             <TiltProductCard key={p.id} product={p} tone="dark" />
           ))}
         </div>
       </section>
+
+      {/* Sticky Mobile Bottom Add-to-Bag Bar (iOS & Android Safe-Area Aware) */}
+      <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#07070a]/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl sm:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate font-mono text-[10px] uppercase tracking-wider text-white/55">
+              {selectedSize} · {effectiveColor}
+            </p>
+            <p className="font-sans text-base font-bold tabular-nums text-white">
+              {formatEGP(effectivePrice, "en")}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={stockCount <= 0}
+            onClick={handleAddToBag}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[2px] bg-white px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-black transition active:scale-[0.98] disabled:opacity-40"
+          >
+            {addedFeedback ? (
+              <>
+                <Check className="h-4 w-4" />
+                <span>Added</span>
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="h-4 w-4" />
+                <span>Add to Bag</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
 
       {/* Zoom Lightbox */}
       <AnimatePresence>

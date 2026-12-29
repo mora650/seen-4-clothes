@@ -65,7 +65,7 @@ export function CartDrawer() {
             exit={{ x: isRTL ? "-100%" : "100%" }}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full max-w-md flex-col border-s border-white/10 bg-[#09090d] shadow-2xl"
+            className="flex h-[100dvh] w-full max-w-md flex-col border-s border-white/10 bg-[#09090d] shadow-2xl"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-5">
@@ -218,7 +218,7 @@ export function CartDrawer() {
 
             {/* Footer / Coupon & Checkout */}
             {items.length > 0 && (
-              <div className="border-t border-white/[0.08] bg-[#07070a] p-6">
+              <div className="border-t border-white/[0.08] bg-[#07070a] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6">
                 {/* Promo Code */}
                 <form onSubmit={handleApplyCoupon} className="mb-4 flex gap-2">
                   <div className="relative flex-1">

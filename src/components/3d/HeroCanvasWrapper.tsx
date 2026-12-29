@@ -27,18 +27,32 @@ export function HeroCanvasWrapper({
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#050507]">
-      {/* Cinematic Dark-Studio Cyclorama Key Halo behind the 3D Sculpture */}
+      {/* Mobile & Tablet Centered Studio Key Halo (< 1024px) */}
       <div
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 lg:hidden"
+        style={{
+          background:
+            "radial-gradient(ellipse 68% 68% at 50% 48%, rgba(214, 224, 245, 0.14) 0%, rgba(125, 142, 175, 0.05) 48%, transparent 76%)",
+        }}
+      />
+      <div
+        className="pointer-events-none absolute inset-0 lg:hidden"
+        style={{
+          background:
+            "radial-gradient(ellipse 52% 14% at 50% 84%, rgba(214, 224, 245, 0.08) 0%, transparent 75%)",
+        }}
+      />
+
+      {/* Desktop Right-Stage Cyclorama Key Halo (>= 1024px) */}
+      <div
+        className="pointer-events-none absolute inset-0 hidden lg:block"
         style={{
           background:
             "radial-gradient(ellipse 44% 50% at 72% 48%, rgba(214, 224, 245, 0.13) 0%, rgba(125, 142, 175, 0.045) 46%, transparent 74%)",
         }}
       />
-
-      {/* Subtle Studio Floor Reflection Glow beneath the Floating Sculpture */}
       <div
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 hidden lg:block"
         style={{
           background:
             "radial-gradient(ellipse 32% 9% at 72% 78%, rgba(214, 224, 245, 0.075) 0%, transparent 75%)",

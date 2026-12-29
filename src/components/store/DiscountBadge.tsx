@@ -26,7 +26,9 @@ export function DiscountBadge({
     return (
       <span
         className={`${posClass} inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-[#08080c]/82 font-sans font-bold uppercase tabular-nums leading-none tracking-[0.06em] text-white ring-1 ring-white/18 backdrop-blur-xl shadow-[0_8px_22px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.22)] ${
-          isMd ? "px-3.5 py-1.5 text-xs" : "px-2.5 py-1.5 text-[11px]"
+          isMd
+            ? "px-3.5 py-1.5 text-xs"
+            : "px-2 py-1 text-[10px] sm:px-2.5 sm:py-1.5 sm:text-[11px]"
         } ${className}`}
       >
         <span className="pointer-events-none absolute inset-y-0 -left-full w-2/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-[320%]" />

@@ -117,9 +117,9 @@ function ShopContent() {
 
   return (
     <div className="min-h-screen bg-[#050507] text-white">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
         {/* Editorial Didone Header */}
-        <div className="mb-12 flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-8 md:flex-row md:items-end">
+        <div className="mb-8 flex flex-col justify-between gap-3 border-b border-white/[0.08] pb-6 sm:mb-12 sm:gap-4 sm:pb-8 md:flex-row md:items-end">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.24em] text-white/50">
               SEEN 4 CLOTHES // ARCHIVE
@@ -133,13 +133,13 @@ function ShopContent() {
           </p>
         </div>
 
-        {/* Clean Single-Row Toolbar */}
-        <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          <div className="flex flex-wrap items-center gap-6">
+        {/* Clean Responsive Toolbar */}
+        <div className="mb-8 flex flex-col justify-between gap-5 sm:mb-10 sm:gap-6 lg:flex-row lg:items-center">
+          <div className="no-scrollbar -mx-4 flex items-center gap-5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:gap-6 sm:overflow-visible sm:px-0">
             <button
               type="button"
               onClick={() => setSelectedCategorySlug("all")}
-              className={`border-b-2 pb-2 text-[13px] font-medium uppercase tracking-[0.14em] transition sm:text-sm ${
+              className={`shrink-0 whitespace-nowrap border-b-2 pb-2 text-xs font-medium uppercase tracking-[0.14em] transition sm:text-sm ${
                 selectedCategorySlug === "all"
                   ? "border-white text-white"
                   : "border-transparent text-white/55 hover:text-white"
@@ -154,7 +154,7 @@ function ShopContent() {
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategorySlug(cat.slug)}
-                  className={`border-b-2 pb-2 text-[13px] font-medium uppercase tracking-[0.14em] transition sm:text-sm ${
+                  className={`shrink-0 whitespace-nowrap border-b-2 pb-2 text-xs font-medium uppercase tracking-[0.14em] transition sm:text-sm ${
                     selectedCategorySlug === cat.slug
                       ? "border-white text-white"
                       : "border-transparent text-white/55 hover:text-white"
@@ -165,8 +165,8 @@ function ShopContent() {
               ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 sm:w-56 sm:flex-none">
+          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
+            <div className="relative w-full sm:w-60">
               <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
               <input
                 type="text"
@@ -177,37 +177,39 @@ function ShopContent() {
               />
             </div>
 
-            <select
-              value={sortBy}
-              onChange={(e) =>
-                setSortBy(
-                  e.target.value as "newest" | "price-asc" | "price-desc"
-                )
-              }
-              className="rounded-[2px] border border-white/15 bg-[#0b0b10] px-4 py-2.5 text-sm text-white focus:border-white focus:outline-none"
-            >
-              <option value="newest">Newest</option>
-              <option value="price-asc">Price: Low–High</option>
-              <option value="price-desc">Price: High–Low</option>
-            </select>
+            <div className="flex w-full items-center gap-2.5 sm:w-auto">
+              <select
+                value={sortBy}
+                onChange={(e) =>
+                  setSortBy(
+                    e.target.value as "newest" | "price-asc" | "price-desc"
+                  )
+                }
+                className="flex-1 rounded-[2px] border border-white/15 bg-[#0b0b10] px-3.5 py-2.5 text-sm text-white focus:border-white focus:outline-none sm:flex-none sm:px-4"
+              >
+                <option value="newest">Newest</option>
+                <option value="price-asc">Price: Low–High</option>
+                <option value="price-desc">Price: High–Low</option>
+              </select>
 
-            <button
-              type="button"
-              onClick={() => setFiltersOpen((v) => !v)}
-              className={`inline-flex items-center gap-2 rounded-[2px] border px-4 py-2.5 text-xs font-medium uppercase tracking-wider transition sm:text-[13px] ${
-                filtersOpen || activeFilterCount > 0
-                  ? "border-white bg-white text-black"
-                  : "border-white/15 text-white hover:border-white"
-              }`}
-            >
-              <SlidersHorizontal className="h-4 w-4" />
-              <span>Filters</span>
-              {activeFilterCount > 0 && (
-                <span className="font-mono text-xs">
-                  ({activeFilterCount})
-                </span>
-              )}
-            </button>
+              <button
+                type="button"
+                onClick={() => setFiltersOpen((v) => !v)}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-[2px] border px-4 py-2.5 text-xs font-medium uppercase tracking-wider transition sm:text-[13px] ${
+                  filtersOpen || activeFilterCount > 0
+                    ? "border-white bg-white text-black"
+                    : "border-white/15 text-white hover:border-white"
+                }`}
+              >
+                <SlidersHorizontal className="h-4 w-4" />
+                <span>Filters</span>
+                {activeFilterCount > 0 && (
+                  <span className="font-mono text-xs">
+                    ({activeFilterCount})
+                  </span>
+                )}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -331,7 +333,7 @@ function ShopContent() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-3.5 gap-y-8 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-14">
             {filteredProducts.map((product) => (
               <TiltProductCard key={product.id} product={product} tone="dark" />
             ))}

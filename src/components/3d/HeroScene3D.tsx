@@ -37,7 +37,9 @@ export default function HeroScene3D({
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, container.clientWidth < 768 ? 1.5 : 2)
+    );
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.34;
@@ -78,21 +80,22 @@ export default function HeroScene3D({
     sweepRimLight.position.set(-2, -0.8, 2.8);
     scene.add(sweepRimLight);
 
-    // Root sculpture positioned cleanly on the right studio stage
+    // Root sculpture positioned cleanly by viewport width & aspect ratio
     const rootGroup = new THREE.Group();
-    const updatePositionForWidth = (w: number) => {
+    const updatePositionForWidth = (w: number, h: number) => {
+      const aspect = w / Math.max(1, h);
       if (w >= 1024) {
+        camera.position.z = Math.max(5.75, 4.8 / Math.max(0.75, aspect));
         rootGroup.position.set(1.22, 0.05, 0);
         rootGroup.scale.setScalar(1.04);
-      } else if (w >= 768) {
-        rootGroup.position.set(0.88, 0.04, 0);
-        rootGroup.scale.setScalar(0.84);
       } else {
-        rootGroup.position.set(0, -0.06, 0);
-        rootGroup.scale.setScalar(0.66);
+        // Dedicated upper 3D showcase stage on Mobile & Tablet — centered with zero clipping
+        camera.position.z = Math.max(4.4, 3.35 / (0.6886 * Math.max(0.55, aspect)));
+        rootGroup.position.set(0, 0.02, 0);
+        rootGroup.scale.setScalar(0.96);
       }
     };
-    updatePositionForWidth(container.clientWidth);
+    updatePositionForWidth(container.clientWidth, container.clientHeight);
     scene.add(rootGroup);
 
     // Haute-horlogerie 3-finish chrome materials
@@ -200,13 +203,20 @@ export default function HeroScene3D({
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
 
-    // Pointer tracking
+    // Pointer & touch tracking
     const pointer = { x: 0, y: 0 };
     const onPointerMove = (e: MouseEvent) => {
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
     };
+    const onTouchMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      pointer.x = (t.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(t.clientY / window.innerHeight) * 2 + 1;
+    };
     window.addEventListener("mousemove", onPointerMove, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
 
     // Resize handling
     const ro = new ResizeObserver(() => {
@@ -215,8 +225,11 @@ export default function HeroScene3D({
       const h = Math.max(1, container.clientHeight);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio || 1, w < 768 ? 1.5 : 2)
+      );
       renderer.setSize(w, h);
-      updatePositionForWidth(w);
+      updatePositionForWidth(w, h);
     });
     ro.observe(container);
 
@@ -259,6 +272,7 @@ export default function HeroScene3D({
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("mousemove", onPointerMove);
+      window.removeEventListener("touchmove", onTouchMove);
       ro.disconnect();
       for (const g of logoGeometries) g.dispose();
       particleGeo.dispose();

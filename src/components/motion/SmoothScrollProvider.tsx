@@ -17,8 +17,9 @@ export function SmoothScrollProvider({
   const pathname = usePathname();
 
   useEffect(() => {
-    // Keep native crisp scrolling inside admin portal tables & modals
+    // Keep native crisp scrolling inside admin portal and on touch phones/tablets
     if (isAdminRoute(pathname)) return;
+    if (window.matchMedia("(pointer: coarse)").matches) return;
 
     const lenis = new Lenis({
       duration: 1.15,

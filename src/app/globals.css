@@ -39,6 +39,30 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Prevent iOS Safari auto-zoom on form controls */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Pure Cool Liquid-Platinum Chrome Text (with safe padding for italic descenders like y/g/p) */
 .text-chrome {
   display: inline-block;

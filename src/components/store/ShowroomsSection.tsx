@@ -25,7 +25,7 @@ export function ShowroomsSection() {
   return (
     <section
       id="showrooms"
-      className="gsap-reveal border-t border-white/[0.06] bg-[#08080c] py-24 text-white sm:py-32"
+      className="gsap-reveal border-t border-white/[0.06] bg-[#08080c] py-16 text-white sm:py-24 lg:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-14 border-b border-white/[0.08] pb-8">
@@ -76,7 +76,7 @@ export function ShowroomsSection() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.3 }}
-                className="relative flex h-full min-h-[420px] flex-col justify-end overflow-hidden rounded-[2px] bg-[#0b0b10] p-8 text-white ring-1 ring-white/[0.09] sm:p-10"
+                className="relative flex h-full min-h-[340px] flex-col justify-end overflow-hidden rounded-[2px] bg-[#0b0b10] p-6 text-white ring-1 ring-white/[0.09] sm:min-h-[420px] sm:p-10"
               >
                 <Image
                   src={BRANCH_IMAGES[activeIdx] || BRANCH_IMAGES[0]}

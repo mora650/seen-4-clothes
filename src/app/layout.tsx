@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Bodoni_Moda,
   JetBrains_Mono,
@@ -28,7 +28,19 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#050507",
+};
+
 export const metadata: Metadata = {
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "SEEN 4 Clothes",
+  },
   title: {
     default: "SEEN 4 Clothes (@seenfor.eg) — Cairo Menswear Atelier",
     template: "%s | SEEN 4 Clothes",

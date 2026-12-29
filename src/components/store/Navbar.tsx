@@ -27,7 +27,7 @@ export function Navbar() {
 
   return (
     <header className="no-print sticky top-0 z-40 border-b border-white/[0.08] bg-[#050507]/90 backdrop-blur-xl">
-      <div className="mx-auto grid h-20 max-w-7xl grid-cols-3 items-center px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto grid h-16 max-w-7xl grid-cols-3 items-center px-4 sm:h-20 sm:px-6 lg:px-8">
         {/* Left Zone */}
         <div className="flex items-center">
           <button
@@ -77,7 +77,7 @@ export function Navbar() {
             type="button"
             onClick={openCart}
             aria-label="Open shopping bag"
-            className="inline-flex items-center gap-2 rounded-[2px] bg-white px-5 py-2.5 text-[13px] font-semibold uppercase tracking-[0.14em] text-black transition hover:bg-white/90"
+            className="inline-flex items-center gap-2 rounded-[2px] bg-white px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-black transition hover:bg-white/90 sm:px-5 sm:py-2.5 sm:text-[13px]"
           >
             <ShoppingBag className="h-4 w-4" />
             <span className="hidden sm:inline">Bag</span>
@@ -102,7 +102,7 @@ export function Navbar() {
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 32 }}
               onClick={(e) => e.stopPropagation()}
-              className="flex h-full w-72 flex-col border-e border-white/10 bg-[#070708] p-6"
+              className="flex h-[100dvh] w-[82vw] max-w-xs flex-col border-e border-white/10 bg-[#070708] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
             >
               <div className="mb-10 flex items-center justify-between">
                 <BrandLogo size="sm" />
