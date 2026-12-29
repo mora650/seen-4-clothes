@@ -25,7 +25,7 @@ export function ShowroomsSection() {
   return (
     <section
       id="showrooms"
-      className="gsap-reveal border-t border-white/[0.06] bg-[#08080c] py-16 text-white sm:py-24 lg:py-32"
+      className="gsap-reveal border-t border-white/[0.06] bg-[#050507] py-16 text-white sm:py-24 lg:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-14 border-b border-white/[0.08] pb-8">

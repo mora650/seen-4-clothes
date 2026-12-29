@@ -21,7 +21,6 @@ export function Navbar() {
   const navLinks = [
     { href: "/shop", label: "Shop" },
     { href: "/shop?drop=new", label: "New In" },
-    { href: "/#lookbook", label: "Lookbook" },
     { href: "/#showrooms", label: "Showrooms" },
   ];
 
